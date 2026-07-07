@@ -33,8 +33,8 @@
 
 #define VERDICT_VERSION @verdict_VERSION_FLAT@
 
-#cmakedefine BUILD_SHARED_LIBS
-#ifdef BUILD_SHARED_LIBS
+#cmakedefine VERDICT_BUILD_SHARED_LIBS
+#ifdef VERDICT_BUILD_SHARED_LIBS
 # define VERDICT_SHARED_LIB
 #endif
 
@@ -1397,6 +1397,5 @@ struct TriMetricVals
 
 
 #endif  /* __verdict_h */
-
 
 

@@ -12,6 +12,11 @@ set( verdict_VERSION_FLAT "${verdict_MAJOR_VERSION}${verdict_MINOR_VERSION}${ver
 set( verdict_VERSION "${verdict_MAJOR_VERSION}.${verdict_MINOR_VERSION}.${verdict_BUILD_VERSION}" )
 
 option(BUILD_SHARED_LIBS "Build Verdict with shared libraries." OFF)
+if ( VTK_CARDIOFLOW_MINIMAL_IO )
+  set( VERDICT_BUILD_SHARED_LIBS OFF )
+else ( VTK_CARDIOFLOW_MINIMAL_IO )
+  set( VERDICT_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS} )
+endif ( VTK_CARDIOFLOW_MINIMAL_IO )
 option(VERDICT_BUILD_DOC "Build the 2007 Verdict User Manual" OFF)
 option(VERDICT_MANGLE "Mangle verdict names for inclusion in a larger library?" OFF)
 if ( VERDICT_MANGLE )
@@ -68,7 +73,11 @@ if ( NOT VERDICT_NO_LIBRARY_VERSION )
   )
 endif ( NOT VERDICT_NO_LIBRARY_VERSION )
 
-vtk_add_library( ${verdict_LIBRARY} ${verdict_SRCS} )
+if ( VTK_CARDIOFLOW_MINIMAL_IO )
+  vtk_add_library( ${verdict_LIBRARY} STATIC ${verdict_SRCS} )
+else ( VTK_CARDIOFLOW_MINIMAL_IO )
+  vtk_add_library( ${verdict_LIBRARY} ${verdict_SRCS} )
+endif ( VTK_CARDIOFLOW_MINIMAL_IO )
 set_target_properties( ${verdict_LIBRARY} PROPERTIES DEFINE_SYMBOL verdict_EXPORTS)
 
 # Apply user-defined properties to the library targets.

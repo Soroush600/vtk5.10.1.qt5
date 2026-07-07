@@ -349,6 +349,7 @@ ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
 
 # Determine the set of VTK kits that should be built.
 OPTION(VTK_USE_RENDERING "Build the vtkRendering kit.  Needed for displaying data or using widgets." ON)
+OPTION(VTK_USE_GENERIC_FILTERING "Build the vtkGenericFiltering kit." ON)
 OPTION(VTK_USE_INFOVIS "Build the vtkInfovis kit.  Needed for performing information visualization." ON)
 OPTION(VTK_USE_TEXT_ANALYSIS "Build the vtkTextAnalysis kit.  Needed for performing text analysis." OFF)
 
@@ -374,6 +375,8 @@ VTK_DEPENDENT_OPTION(VTK_USE_CHARTS "Build VTK chart support (OpenGL based)" ON
   "VTK_USE_RENDERING;VTK_USE_VIEWS" OFF)
 
 IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(VTK_USE_GENERIC_FILTERING OFF CACHE BOOL
+    "Build the vtkGenericFiltering kit." FORCE)
   SET(VTK_USE_INFOVIS OFF CACHE BOOL
     "Build the vtkInfovis kit. Needed for performing information visualization." FORCE)
   SET(VTK_USE_VIEWS OFF CACHE BOOL
@@ -1375,7 +1378,9 @@ ADD_SUBDIRECTORY(  Common )
 ADD_SUBDIRECTORY(  Filtering )
 ADD_SUBDIRECTORY(  Imaging )
 ADD_SUBDIRECTORY(  Graphics )
-ADD_SUBDIRECTORY(  GenericFiltering )
+IF(VTK_USE_GENERIC_FILTERING)
+  ADD_SUBDIRECTORY(  GenericFiltering )
+ENDIF(VTK_USE_GENERIC_FILTERING)
 ADD_SUBDIRECTORY(  IO )
 
 IF(VTK_USE_RENDERING)
@@ -1430,7 +1435,9 @@ IF(BUILD_TESTING)
   ADD_SUBDIRECTORY(Common/Testing)
   ADD_SUBDIRECTORY(Filtering/Testing)
   ADD_SUBDIRECTORY(Graphics/Testing)
-  ADD_SUBDIRECTORY(GenericFiltering/Testing)
+  IF(VTK_USE_GENERIC_FILTERING)
+    ADD_SUBDIRECTORY(GenericFiltering/Testing)
+  ENDIF(VTK_USE_GENERIC_FILTERING)
   ADD_SUBDIRECTORY(Imaging/Testing)
   ADD_SUBDIRECTORY(IO/Testing)
   IF(VTK_USE_RENDERING)
@@ -1483,8 +1490,10 @@ IF(NOT VTK_INSTALL_NO_DEVELOPMENT)
     ${VTK_BINARY_DIR}/vtkFilteringInstantiator.h
     ${VTK_BINARY_DIR}/vtkIOInstantiator.h
     ${VTK_BINARY_DIR}/vtkImagingInstantiator.h
-    ${VTK_BINARY_DIR}/vtkGraphicsInstantiator.h
-    ${VTK_BINARY_DIR}/vtkGenericFilteringInstantiator.h)
+    ${VTK_BINARY_DIR}/vtkGraphicsInstantiator.h)
+  IF(VTK_USE_GENERIC_FILTERING)
+    SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkGenericFilteringInstantiator.h)
+  ENDIF(VTK_USE_GENERIC_FILTERING)
   IF(VTK_USE_RENDERING)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkRenderingInstantiator.h)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkHybridInstantiator.h)
