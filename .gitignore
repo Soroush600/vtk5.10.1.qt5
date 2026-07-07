@@ -1,0 +1,31 @@
+# Build and install outputs
+/build/
+/build-qt5-qvtk/
+/bin/
+/bin-qt5-qvtk/
+
+# QVTK demo build/package outputs
+/QVTKDemo/build/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake.user
+
+# Compiled binaries and libraries
+*.a
+*.dll
+*.exe
+*.lib
+*.o
+*.obj
+*.pdb
+
+# Editor and OS noise
+.vs/
+.vscode/
+*.user
+Thumbs.db
+desktop.ini
