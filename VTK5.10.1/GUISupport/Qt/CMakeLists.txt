@@ -1,6 +1,7 @@
-
-find_package(Qt5 5.15 REQUIRED COMPONENTS Core Gui Widgets OpenGL Sql Designer UiPlugin)
-set(QT_LIBRARIES Qt5::Core Qt5::Gui Qt5::Widgets Qt5::OpenGL Qt5::Sql)
+IF(VTK_USE_QT5)
+  find_package(Qt5 5.15 REQUIRED COMPONENTS Core Gui Widgets OpenGL Sql Designer UiPlugin)
+  set(QT_LIBRARIES Qt5::Core Qt5::Gui Qt5::Widgets Qt5::OpenGL Qt5::Sql)
+ENDIF(VTK_USE_QT5)
 
 # set up sources to build
 SET(QVTKLibSrcs
@@ -138,7 +139,11 @@ endif()
 
 SET(QT_USE_QTNETWORK 1)
 
-qt5_wrap_cpp(QVTKLibMocSrcs ${QVTKMocHeaders})
+IF(VTK_USE_QT5)
+  qt5_wrap_cpp(QVTKLibMocSrcs ${QVTKMocHeaders})
+ELSE(VTK_USE_QT5)
+  QT4_WRAP_CPP(QVTKLibMocSrcs ${QVTKMocHeaders})
+ENDIF(VTK_USE_QT5)
 
 VTK_ADD_LIBRARY(QVTK ${QVTKLibSrcs} ${QVTKLibMocSrcs})
 # Add target specific compile flags for ABI setttings
@@ -371,11 +376,13 @@ MARK_AS_ADVANCED(VTK_BUILD_QT_DESIGNER_PLUGIN)
 
 # build plugin
 IF(BUILD_SHARED_LIBS AND VTK_BUILD_QT_DESIGNER_PLUGIN)
-  get_target_property(Qt5Designer_INCLUDE_DIRS Qt5::Designer INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(Qt5UiPlugin_INCLUDE_DIRS Qt5::UiPlugin INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(Qt5Widgets_INCLUDE_DIRS Qt5::Widgets INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(Qt5Gui_INCLUDE_DIRS Qt5::Gui INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(Qt5Core_INCLUDE_DIRS Qt5::Core INTERFACE_INCLUDE_DIRECTORIES)
+  IF(VTK_USE_QT5)
+    get_target_property(Qt5Designer_INCLUDE_DIRS Qt5::Designer INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(Qt5UiPlugin_INCLUDE_DIRS Qt5::UiPlugin INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(Qt5Widgets_INCLUDE_DIRS Qt5::Widgets INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(Qt5Gui_INCLUDE_DIRS Qt5::Gui INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(Qt5Core_INCLUDE_DIRS Qt5::Core INTERFACE_INCLUDE_DIRECTORIES)
+  ENDIF(VTK_USE_QT5)
 
   SET ( PluginLibSrcs
         Q4VTKWidgetPlugin.cxx
@@ -386,15 +393,20 @@ IF(BUILD_SHARED_LIBS AND VTK_BUILD_QT_DESIGNER_PLUGIN)
         )
 
   ADD_DEFINITIONS(-DQT_PLUGIN)
-  INCLUDE_DIRECTORIES(
-    ${QT_QTDESIGNER_INCLUDE_DIR}
-    ${Qt5Designer_INCLUDE_DIRS}
-    ${Qt5UiPlugin_INCLUDE_DIRS}
-    ${Qt5Widgets_INCLUDE_DIRS}
-    ${Qt5Gui_INCLUDE_DIRS}
-    ${Qt5Core_INCLUDE_DIRS}
-    )
-  qt5_wrap_cpp ( PluginMocSrcs ${PluginMocHeaders} )
+  IF(VTK_USE_QT5)
+    INCLUDE_DIRECTORIES(
+      ${QT_QTDESIGNER_INCLUDE_DIR}
+      ${Qt5Designer_INCLUDE_DIRS}
+      ${Qt5UiPlugin_INCLUDE_DIRS}
+      ${Qt5Widgets_INCLUDE_DIRS}
+      ${Qt5Gui_INCLUDE_DIRS}
+      ${Qt5Core_INCLUDE_DIRS}
+      )
+    qt5_wrap_cpp ( PluginMocSrcs ${PluginMocHeaders} )
+  ELSE(VTK_USE_QT5)
+    INCLUDE_DIRECTORIES(${QT_QTDESIGNER_INCLUDE_DIR})
+    QT4_WRAP_CPP ( PluginMocSrcs ${PluginMocHeaders} )
+  ENDIF(VTK_USE_QT5)
 
   # add QVTK plugin from sources
   # stand-alone as it doesn't depend on QVTK library
@@ -407,13 +419,21 @@ IF(BUILD_SHARED_LIBS AND VTK_BUILD_QT_DESIGNER_PLUGIN)
   SET_TARGET_PROPERTIES(QVTKWidgetPlugin PROPERTIES COMPILE_DEFINITIONS QT_NO_DEBUG)
 
   # link with Qt libs
-  TARGET_LINK_LIBRARIES( QVTKWidgetPlugin
-    Qt5::Designer
-    Qt5::UiPlugin
-    Qt5::Widgets
-    ${QT_QTGUI_LIBRARY}
-    ${QT_QTCORE_LIBRARY}
-  )
+  IF(VTK_USE_QT5)
+    TARGET_LINK_LIBRARIES( QVTKWidgetPlugin
+      Qt5::Designer
+      Qt5::UiPlugin
+      Qt5::Widgets
+      ${QT_QTGUI_LIBRARY}
+      ${QT_QTCORE_LIBRARY}
+    )
+  ELSE(VTK_USE_QT5)
+    TARGET_LINK_LIBRARIES( QVTKWidgetPlugin
+      ${QT_QTDESIGNER_LIBRARY}
+      ${QT_QTGUI_LIBRARY}
+      ${QT_QTCORE_LIBRARY}
+    )
+  ENDIF(VTK_USE_QT5)
 
   # install rules
 

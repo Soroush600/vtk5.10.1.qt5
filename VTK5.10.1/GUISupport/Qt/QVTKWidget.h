@@ -37,7 +37,11 @@
 #define Q_VTK_WIDGET_H
 
 #include "QVTKInteractor.h"
-#include <QtWidgets/QWidget>
+#if QT_VERSION >= 0x050000
+# include <QtWidgets/QWidget>
+#else
+# include <QWidget>
+#endif
 
 class QVTKInteractorAdapter;
 
