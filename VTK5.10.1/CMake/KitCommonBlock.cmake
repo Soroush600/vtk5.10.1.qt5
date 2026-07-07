@@ -4,7 +4,20 @@ VTK_MAKE_INSTANTIATOR3(vtk${KIT}Instantiator KitInstantiator_SRCS
                        VTK_${UKIT}_EXPORT
                        ${VTK_BINARY_DIR} "")
 
-VTK_ADD_LIBRARY(vtk${KIT} ${Kit_SRCS} ${Kit_EXTRA_SRCS} ${KitInstantiator_SRCS})
+IF(VTK_CARDIOFLOW_CORE_DLL)
+  VTK_ADD_LIBRARY(vtk${KIT} STATIC ${Kit_SRCS} ${Kit_EXTRA_SRCS} ${KitInstantiator_SRCS})
+  SET_PROPERTY(TARGET vtk${KIT} APPEND PROPERTY COMPILE_DEFINITIONS
+    vtkCommon_EXPORTS
+    vtkFiltering_EXPORTS
+    vtkImaging_EXPORTS
+    vtkGraphics_EXPORTS
+    vtkIO_EXPORTS
+    vtkRendering_EXPORTS
+    vtkHybrid_EXPORTS
+    vtkWidgets_EXPORTS)
+ELSE(VTK_CARDIOFLOW_CORE_DLL)
+  VTK_ADD_LIBRARY(vtk${KIT} ${Kit_SRCS} ${Kit_EXTRA_SRCS} ${KitInstantiator_SRCS})
+ENDIF(VTK_CARDIOFLOW_CORE_DLL)
 SET(KIT_LIBRARY_TARGETS ${KIT_LIBRARY_TARGETS} vtk${KIT})
 
 # accumulate list of kit library target names
@@ -108,4 +121,3 @@ ENDIF(VTK_LIBRARY_PROPERTIES)
 # Mark KIT_INTERFACE_LIBRARIES as LINK_INTERFACE_LIBRARIES such that any executable
 # or library that links vtk${KIT} also links against KIT_INTERFACE_LIBRARIES
 TARGET_LINK_LIBRARIES(vtk${KIT} LINK_INTERFACE_LIBRARIES ${KIT_INTERFACE_LIBRARIES})
-
