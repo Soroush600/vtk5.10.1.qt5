@@ -21,13 +21,11 @@ vtkAMRBox.cxx
 vtkAnnotation.cxx
 vtkAnnotationLayers.cxx
 vtkAnnotationLayersAlgorithm.cxx
-vtkAtom.cxx
 vtkAttributesErrorMetric.cxx
 vtkBiQuadraticQuad.cxx
 vtkBiQuadraticQuadraticHexahedron.cxx
 vtkBiQuadraticQuadraticWedge.cxx
 vtkBiQuadraticTriangle.cxx
-vtkBond.cxx
 vtkBSPCuts.cxx
 vtkBSPIntersections.cxx
 vtkCachedStreamingDemandDrivenPipeline.cxx
@@ -153,7 +151,6 @@ vtkMeanValueCoordinatesInterpolator.cxx
 vtkMergePoints.cxx
 vtkMarchingSquaresLineCases.cxx
 vtkMarchingCubesTriangleCases.cxx
-vtkMolecule.cxx
 vtkMultiBlockDataSetAlgorithm.cxx
 vtkMultiBlockDataSet.cxx
 vtkMultiPieceDataSet.cxx
@@ -265,6 +262,14 @@ vtkViewport.cxx
 vtkVoxel.cxx
 vtkWedge.cxx
 )
+
+IF(VTK_USE_CHEMISTRY)
+  SET(Kit_SRCS ${Kit_SRCS}
+    vtkAtom.cxx
+    vtkBond.cxx
+    vtkMolecule.cxx
+    )
+ENDIF(VTK_USE_CHEMISTRY)
 
 SET_SOURCE_FILES_PROPERTIES(
 vtkAbstractCellLocator

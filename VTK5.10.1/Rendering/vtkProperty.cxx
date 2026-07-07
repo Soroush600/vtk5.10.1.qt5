@@ -15,20 +15,28 @@
 #include "vtkProperty.h"
 
 #include "vtkActor.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkBMPReader.h"
+#endif
 #include "vtkGraphicsFactory.h"
 #include "vtkImageData.h"
 #include "vtkImageReader2.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkJPEGReader.h"
+#endif
 #include "vtkPNGReader.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkPNMReader.h"
+#endif
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
 #include "vtkShaderProgram.h"
 #include "vtkSmartPointer.h"
 #include "vtkStdString.h"
 #include "vtkTexture.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkTIFFReader.h"
+#endif
 #include "vtkXMLDataElement.h"
 #include "vtkXMLMaterial.h"
 #include "vtkXMLMaterialParser.h"
@@ -872,6 +880,7 @@ void vtkProperty::LoadTexture(vtkXMLDataElement* elem )
     }
   
   vtkImageReader2* reader;
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
   if (strcmp(format, "bmp") == 0)
     {
     reader = vtkBMPReader::New();
@@ -898,6 +907,18 @@ void vtkProperty::LoadTexture(vtkXMLDataElement* elem )
       << name);
     return;
     }
+#else
+  if (strcmp(format, "png") == 0)
+    {
+    reader = vtkPNGReader::New();
+    }
+  else
+    {
+    vtkErrorMacro("Invalid format='" << format << "' for element with name="
+      << name << "'. CardioFlow minimal IO only supports PNG textures.");
+    return;
+    }
+#endif
  
   char* filename = vtkXMLShader::LocateFile(location);
   if (filename)

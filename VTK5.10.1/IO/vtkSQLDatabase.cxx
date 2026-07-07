@@ -25,7 +25,9 @@ PURPOSE.  See the above copyright notice for more information.
 
 #include "vtkSQLDatabaseSchema.h"
 
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkSQLiteDatabase.h"
+#endif
 
 #ifdef VTK_USE_POSTGRES
 #include "vtkPostgreSQLDatabase.h"
@@ -399,6 +401,7 @@ vtkSQLDatabase* vtkSQLDatabase::CreateFromURL( const char* URL )
   static vtkSimpleCriticalSection dbURLCritSec;
   dbURLCritSec.Lock();
 
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
   // SQLite is a bit special so lets get that out of the way :)
   if ( ! vtksys::SystemTools::ParseURLProtocol( urlstr, protocol, dataglom ))
     {
@@ -413,6 +416,7 @@ vtkSQLDatabase* vtkSQLDatabase::CreateFromURL( const char* URL )
     dbURLCritSec.Unlock();
     return db;
     }
+#endif
 
   // Okay now for all the other database types get more detailed info
   if ( ! vtksys::SystemTools::ParseURL( urlstr, protocol, username,
@@ -698,4 +702,3 @@ bool vtkSQLDatabase::EffectSchema( vtkSQLDatabaseSchema* schema, bool dropIfExis
   query->Delete();
   return true;
 }
-

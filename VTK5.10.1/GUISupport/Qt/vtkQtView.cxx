@@ -14,6 +14,7 @@
 
 #include <QApplication>
 #include <QPixmap>
+#include <QWidget>
 #include "vtkObjectFactory.h"
 
 
@@ -50,6 +51,10 @@ void vtkQtView::ProcessQtEventsNoUserInput()
 //----------------------------------------------------------------------------
 bool vtkQtView::SaveImage(const char* filename)
 {
-  // This is ok even if this->GetWidget() returns null.
-  return QPixmap::grabWidget(this->GetWidget()).save(filename);
+  QWidget* widget = this->GetWidget();
+  if (!widget)
+    {
+    return false;
+    }
+  return widget->grab().save(filename);
 }

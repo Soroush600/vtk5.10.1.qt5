@@ -18,12 +18,134 @@ SET(KIT_TCL_LIBS vtkFilteringTCL)
 SET(KIT_PYTHON_LIBS vtkFilteringPythonD)
 SET(KIT_JAVA_LIBS vtkFilteringJava)
 SET(KIT_INTERFACE_LIBRARIES vtkFiltering)
-SET(KIT_LIBS vtkDICOMParser vtkNetCDF vtkNetCDF_cxx LSDyna
-  ${_VTK_METAIO_LIB} vtksqlite
-  ${VTK_PNG_LIBRARIES} ${VTK_ZLIB_LIBRARIES} ${VTK_JPEG_LIBRARIES}
-  ${VTK_TIFF_LIBRARIES} ${VTK_EXPAT_LIBRARIES} ${VTK_OGGTHEORA_LIBRARIES}
-  ${KWSYS_NAMESPACE})
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(KIT_LIBS
+    ${VTK_PNG_LIBRARIES} ${VTK_ZLIB_LIBRARIES}
+    ${VTK_EXPAT_LIBRARIES}
+    ${KWSYS_NAMESPACE})
+ELSE(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(KIT_LIBS vtkDICOMParser vtkNetCDF vtkNetCDF_cxx LSDyna
+    ${_VTK_METAIO_LIB} vtksqlite
+    ${VTK_PNG_LIBRARIES} ${VTK_ZLIB_LIBRARIES} ${VTK_JPEG_LIBRARIES}
+    ${VTK_TIFF_LIBRARIES} ${VTK_EXPAT_LIBRARIES} ${VTK_OGGTHEORA_LIBRARIES}
+    ${KWSYS_NAMESPACE})
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
 
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+SET( Kit_SRCS
+vtkASCIITextCodec.cxx
+vtkBase64InputStream.cxx
+vtkBase64OutputStream.cxx
+vtkBase64Utilities.cxx
+vtkCompositeDataReader.cxx
+vtkCompositeDataWriter.cxx
+vtkDataCompressor.cxx
+vtkDataObjectReader.cxx
+vtkDataObjectWriter.cxx
+vtkDataReader.cxx
+vtkDataSetReader.cxx
+vtkDataSetWriter.cxx
+vtkDataWriter.cxx
+vtkDelimitedTextWriter.cxx
+vtkGlobFileNames.cxx
+vtkGraphReader.cxx
+vtkGraphWriter.cxx
+vtkImageReader.cxx
+vtkImageReader2.cxx
+vtkImageReader2Collection.cxx
+vtkImageReader2Factory.cxx
+vtkImageWriter.cxx
+vtkInputStream.cxx
+vtkMaterialLibrary.cxx
+vtkGenericDataObjectReader.cxx
+vtkGenericDataObjectWriter.cxx
+vtkOBJReader.cxx
+${_VTK_OGGTHEORA_SOURCES}
+vtkOutputStream.cxx
+vtkPNGReader.cxx
+vtkPNGWriter.cxx
+vtkPolyDataReader.cxx
+vtkPolyDataWriter.cxx
+vtkRectilinearGridReader.cxx
+vtkRectilinearGridWriter.cxx
+vtkRowQuery.cxx
+vtkShaderCodeLibrary.cxx
+vtkSQLDatabase.cxx
+vtkSQLDatabaseSchema.cxx
+vtkSQLQuery.cxx
+vtkSTLReader.cxx
+vtkSTLWriter.cxx
+vtkSortFileNames.cxx
+vtkStructuredGridReader.cxx
+vtkStructuredGridWriter.cxx
+vtkStructuredPointsReader.cxx
+vtkStructuredPointsWriter.cxx
+vtkTableReader.cxx
+vtkTableWriter.cxx
+vtkTextCodec.cxx
+vtkTextCodecFactory.cxx
+vtkTreeReader.cxx
+vtkTreeWriter.cxx
+vtkUnstructuredGridReader.cxx
+vtkUnstructuredGridWriter.cxx
+vtkUTF8TextCodec.cxx
+vtkUTF16TextCodec.cxx
+vtkWriter.cxx
+vtkXMLCompositeDataReader.cxx
+vtkXMLCompositeDataWriter.cxx
+vtkXMLDataParser.cxx
+vtkXMLDataReader.cxx
+vtkXMLDataSetWriter.cxx
+vtkXMLFileReadTester.cxx
+vtkXMLGenericDataObjectReader.cxx
+vtkXMLHierarchicalBoxDataReader.cxx
+vtkXMLHierarchicalBoxDataWriter.cxx
+vtkXMLHyperOctreeReader.cxx
+vtkXMLHyperOctreeWriter.cxx
+vtkXMLImageDataReader.cxx
+vtkXMLImageDataWriter.cxx
+vtkXMLMaterial.cxx
+vtkXMLMaterialParser.cxx
+vtkXMLMultiBlockDataReader.cxx
+vtkXMLMultiBlockDataWriter.cxx
+vtkXMLPDataReader.cxx
+vtkXMLPDataSetWriter.cxx
+vtkXMLPDataWriter.cxx
+vtkXMLPImageDataReader.cxx
+vtkXMLPImageDataWriter.cxx
+vtkXMLPPolyDataReader.cxx
+vtkXMLPPolyDataWriter.cxx
+vtkXMLPRectilinearGridReader.cxx
+vtkXMLPRectilinearGridWriter.cxx
+vtkXMLPStructuredDataReader.cxx
+vtkXMLPStructuredDataWriter.cxx
+vtkXMLPStructuredGridReader.cxx
+vtkXMLPStructuredGridWriter.cxx
+vtkXMLPUnstructuredDataReader.cxx
+vtkXMLPUnstructuredDataWriter.cxx
+vtkXMLPUnstructuredGridReader.cxx
+vtkXMLPUnstructuredGridWriter.cxx
+vtkXMLParser.cxx
+vtkXMLPolyDataReader.cxx
+vtkXMLPolyDataWriter.cxx
+vtkXMLReader.cxx
+vtkXMLRectilinearGridReader.cxx
+vtkXMLRectilinearGridWriter.cxx
+vtkXMLShader.cxx
+vtkXMLStructuredDataReader.cxx
+vtkXMLStructuredDataWriter.cxx
+vtkXMLStructuredGridReader.cxx
+vtkXMLStructuredGridWriter.cxx
+vtkXMLUnstructuredDataReader.cxx
+vtkXMLUnstructuredDataWriter.cxx
+vtkXMLUnstructuredGridReader.cxx
+vtkXMLUnstructuredGridWriter.cxx
+vtkXMLUtilities.cxx
+vtkXMLWriter.cxx
+vtkXMLWriterC.cxx
+vtkZLibDataCompressor.cxx
+)
+ELSE(VTK_CARDIOFLOW_MINIMAL_IO)
 SET( Kit_SRCS
 vtkAbstractParticleWriter.cxx
 vtkASCIITextCodec.cxx
@@ -218,6 +340,7 @@ vtkXMLWriterC.cxx
 vtkXYZMolReader.cxx
 vtkZLibDataCompressor.cxx
 )
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
 
 SET_SOURCE_FILES_PROPERTIES(
 vtkAbstractParticleWriter
@@ -267,12 +390,12 @@ SET_SOURCE_FILES_PROPERTIES(vtkXMLShader.cxx PROPERTIES OBJECT_DEPENDS
 SET_SOURCE_FILES_PROPERTIES(vtkXMLMaterial.cxx PROPERTIES OBJECT_DEPENDS
   ${MATERIAL_LIBRARY_MATERIAL_MACRO_HEADER})
 
-IF(WIN32)
+IF(WIN32 AND NOT VTK_CARDIOFLOW_MINIMAL_IO)
   IF(VTK_USE_VIDEO_FOR_WINDOWS)
     SET(Kit_SRCS ${Kit_SRCS} vtkAVIWriter.cxx)
     SET(KIT_LIBS ${KIT_LIBS} vfw32)
   ENDIF(VTK_USE_VIDEO_FOR_WINDOWS)
-ENDIF(WIN32)
+ENDIF(WIN32 AND NOT VTK_CARDIOFLOW_MINIMAL_IO)
 
 #-----------------------------------------------------------------------------
 # FFMPEG

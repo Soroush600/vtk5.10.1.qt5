@@ -58,12 +58,6 @@ vtkIterativeClosestPointTransform.cxx
 vtkLandmarkTransform.cxx
 vtkLegendBoxActor.cxx
 vtkLegendScaleActor.cxx
-vtkMNIObjectReader.cxx
-vtkMNIObjectWriter.cxx
-vtkMNITagPointReader.cxx
-vtkMNITagPointWriter.cxx
-vtkMNITransformReader.cxx
-vtkMNITransformWriter.cxx
 vtkPCAAnalysisFilter.cxx
 vtkPieChartActor.cxx
 vtkPolarAxesActor.cxx
@@ -71,9 +65,6 @@ vtkPolyDataSilhouette.cxx
 vtkPolyDataToImageStencil.cxx
 vtkProcrustesAlignmentFilter.cxx
 vtkProjectedTerrainPath.cxx
-vtkRIBExporter.cxx
-vtkRIBLight.cxx
-vtkRIBProperty.cxx
 vtkRenderLargeImage.cxx
 vtkSpiderPlotActor.cxx
 vtkStructuredGridLIC2D.cxx
@@ -94,6 +85,20 @@ vtkX3DExporterWriter.cxx
 vtkX3DExporterXMLWriter.cxx
 vtkX3DExporterFIWriter.cxx
 )
+
+IF(NOT VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(Kit_SRCS ${Kit_SRCS}
+    vtkMNIObjectReader.cxx
+    vtkMNIObjectWriter.cxx
+    vtkMNITagPointReader.cxx
+    vtkMNITagPointWriter.cxx
+    vtkMNITransformReader.cxx
+    vtkMNITransformWriter.cxx
+    vtkRIBExporter.cxx
+    vtkRIBLight.cxx
+    vtkRIBProperty.cxx
+    )
+ENDIF(NOT VTK_CARDIOFLOW_MINIMAL_IO)
 
 IF(VTK_HAS_EXODUS)
   SET(Kit_SRCS ${Kit_SRCS}

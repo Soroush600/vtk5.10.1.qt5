@@ -4,7 +4,10 @@ SET(UKIT WIDGETS)
 SET(KIT_TCL_LIBS vtkRenderingTCL vtkHybridTCL)
 SET(KIT_PYTHON_LIBS vtkRenderingPythonD vtkHybridPythonD)
 SET(KIT_JAVA_LIBS vtkRenderingJava vtkHybridJava)
-SET(KIT_INTERFACE_LIBRARIES vtkRendering vtkHybrid vtkVolumeRendering)
+SET(KIT_INTERFACE_LIBRARIES vtkRendering vtkHybrid)
+IF(VTK_USE_VOLUMERENDERING)
+  SET(KIT_INTERFACE_LIBRARIES ${KIT_INTERFACE_LIBRARIES} vtkVolumeRendering)
+ENDIF(VTK_USE_VOLUMERENDERING)
 SET(KIT_LIBS ${OPENGL_gl_LIBRARY})
 
 IF (VTK_OPENGL_HAS_OSMESA AND OSMESA_LIBRARY)
@@ -67,7 +70,6 @@ vtkHandleRepresentation.cxx
 vtkHandleWidget.cxx
 vtkHoverWidget.cxx
 vtkImageActorPointPlacer.cxx
-vtkImageCroppingRegionsWidget.cxx
 vtkImageOrthoPlanes.cxx
 vtkImagePlaneWidget.cxx
 vtkImageTracerWidget.cxx
@@ -140,6 +142,12 @@ vtkWidgetRepresentation.cxx
 vtkWidgetSet.cxx
 vtkXYPlotWidget.cxx
 )
+
+IF(VTK_USE_VOLUMERENDERING)
+  SET(Kit_SRCS ${Kit_SRCS}
+    vtkImageCroppingRegionsWidget.cxx
+    )
+ENDIF(VTK_USE_VOLUMERENDERING)
 
 SET_SOURCE_FILES_PROPERTIES(
 vtk3DWidget

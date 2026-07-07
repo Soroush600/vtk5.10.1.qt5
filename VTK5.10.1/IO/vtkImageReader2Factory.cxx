@@ -15,20 +15,28 @@
 #include "vtkImageReader2Factory.h"
 
 #include "vtkToolkits.h" // VTK_USE_METAIO
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkBMPReader.h"
 #include "vtkGESignaReader.h"
+#endif
 #include "vtkImageReader2.h"
 #include "vtkImageReader2Collection.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkJPEGReader.h"
 #include "vtkMINCImageReader.h"
+#endif
 #include "vtkObjectFactory.h"
 #include "vtkObjectFactoryCollection.h"
 #include "vtkPNGReader.h"
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkPNMReader.h"
 #include "vtkSLCReader.h"
 #include "vtkTIFFReader.h"
+#endif
 #ifdef VTK_USE_METAIO
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
 #include "vtkMetaImageReader.h"
+#endif
 #endif
 
 // Destroying the prototype readers requires information keys.
@@ -133,6 +141,7 @@ void vtkImageReader2Factory::InitializeReaders()
   vtkImageReader2Factory::AvailableReaders = vtkImageReader2Collection::New();
   vtkImageReader2* reader;
 
+#ifndef VTK_CARDIOFLOW_MINIMAL_IO
   vtkImageReader2Factory::AvailableReaders->
     AddItem((reader = vtkPNGReader::New()));
   reader->Delete();
@@ -162,6 +171,11 @@ void vtkImageReader2Factory::InitializeReaders()
     AddItem((reader = vtkMetaImageReader::New()));
   reader->Delete();
 #endif
+#else
+  vtkImageReader2Factory::AvailableReaders->
+    AddItem((reader = vtkPNGReader::New()));
+  reader->Delete();
+#endif
 }
 
 
@@ -180,5 +194,4 @@ void vtkImageReader2Factory::GetRegisteredReaders(vtkImageReader2Collection* col
     collection->AddItem(ret);
     }
 }
-
 

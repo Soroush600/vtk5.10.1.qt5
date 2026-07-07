@@ -340,6 +340,13 @@ MARK_AS_ADVANCED(VTK_LEGACY_REMOVE VTK_LEGACY_SILENT)
 OPTION(VTK_USE_METAIO "Build metaio" ON)
 MARK_AS_ADVANCED(VTK_USE_METAIO)
 
+OPTION(VTK_CARDIOFLOW_MINIMAL_IO
+  "Build only the IO formats required by the CardioFlow Qt/VTK application."
+  OFF)
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  ADD_DEFINITIONS(-DVTK_CARDIOFLOW_MINIMAL_IO)
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
+
 # Determine the set of VTK kits that should be built.
 OPTION(VTK_USE_RENDERING "Build the vtkRendering kit.  Needed for displaying data or using widgets." ON)
 OPTION(VTK_USE_INFOVIS "Build the vtkInfovis kit.  Needed for performing information visualization." ON)
@@ -352,6 +359,10 @@ VTK_DEPENDENT_OPTION(VTK_USE_GEOVIS "Build the vtkGeovis kit.  Needed for perfor
   "VTK_USE_VIEWS" OFF)
 
 OPTION(VTK_USE_N_WAY_ARRAYS "Add support for arbitrary-dimension sparse and dense arrays." ON)
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(VTK_USE_N_WAY_ARRAYS OFF CACHE BOOL
+    "Add support for arbitrary-dimension sparse and dense arrays." FORCE)
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
 
 # Determine Shading Support
 VTK_DEPENDENT_OPTION(VTK_USE_CG_SHADERS "Build pixel and vertex shader support for Cg." OFF
@@ -407,6 +418,13 @@ ELSE (VTK_USE_QT AND VTK_USE_GUISUPPORT AND VTK_USE_RENDERING)
   SET (VTK_USE_QVTK OFF CACHE INTERNAL "Build QVTK widget and plugin for Qt" FORCE)
 ENDIF (VTK_USE_QT AND VTK_USE_GUISUPPORT AND VTK_USE_RENDERING)
 
+# VolumeRendering used to be implicitly tied to Rendering in VTK 5.10.
+# Keep the historical default, but allow application-specific trimmed builds
+# to omit it when no volume rendering classes are used.
+VTK_DEPENDENT_OPTION(VTK_USE_VOLUMERENDERING
+  "Build the vtkVolumeRendering kit." ON
+  "VTK_USE_RENDERING" OFF)
+
 # Remove old options from an existing cache.
 IF(NOT "VTK_USE_HYBRID" MATCHES "^VTK_USE_HYBRID$")
   SET(VTK_USE_HYBRID "" CACHE INTERNAL "Hiding old option")
@@ -414,9 +432,6 @@ ENDIF(NOT "VTK_USE_HYBRID" MATCHES "^VTK_USE_HYBRID$")
 IF(NOT "VTK_USE_PATENTED" MATCHES "^VTK_USE_PATENTED$")
   SET(VTK_USE_PATENTED "" CACHE INTERNAL "Hiding old option")
 ENDIF(NOT "VTK_USE_PATENTED" MATCHES "^VTK_USE_PATENTED$")
-IF(NOT "VTK_USE_VOLUMERENDERING" MATCHES "^VTK_USE_VOLUMERENDERING$")
-  SET(VTK_USE_VOLUMERENDERING "" CACHE INTERNAL "Hiding old option")
-ENDIF(NOT "VTK_USE_VOLUMERENDERING" MATCHES "^VTK_USE_VOLUMERENDERING$")
 
 SET(VTK_KITS COMMON FILTERING IO GRAPHICS GENERIC_FILTERING IMAGING)
 
@@ -427,7 +442,9 @@ ENDIF()
 
 IF(VTK_USE_RENDERING)
   SET(VTK_KITS ${VTK_KITS} RENDERING)
-  SET(VTK_KITS ${VTK_KITS} VOLUMERENDERING)
+  IF(VTK_USE_VOLUMERENDERING)
+    SET(VTK_KITS ${VTK_KITS} VOLUMERENDERING)
+  ENDIF(VTK_USE_VOLUMERENDERING)
   SET(VTK_KITS ${VTK_KITS} HYBRID)
   SET(VTK_KITS ${VTK_KITS} WIDGETS)
 ENDIF(VTK_USE_RENDERING)
@@ -703,7 +720,11 @@ ENDIF(NOT VTK_INSTALL_NO_DEVELOPMENT)
 # Dispatch the build into the proper subdirectories.
 
 
-SET(VTK_HAS_EXODUS 1)
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(VTK_HAS_EXODUS 0)
+ELSE(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(VTK_HAS_EXODUS 1)
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
 
 #-----------------------------------------------------------------------------
 # Provide a few configuration options.
@@ -1350,7 +1371,9 @@ ADD_SUBDIRECTORY(  IO )
 
 IF(VTK_USE_RENDERING)
   ADD_SUBDIRECTORY(Rendering)
-  ADD_SUBDIRECTORY(VolumeRendering)
+  IF(VTK_USE_VOLUMERENDERING)
+    ADD_SUBDIRECTORY(VolumeRendering)
+  ENDIF(VTK_USE_VOLUMERENDERING)
   ADD_SUBDIRECTORY(Hybrid)
   ADD_SUBDIRECTORY(Widgets)
 ENDIF(VTK_USE_RENDERING)
@@ -1403,7 +1426,9 @@ IF(BUILD_TESTING)
   ADD_SUBDIRECTORY(IO/Testing)
   IF(VTK_USE_RENDERING)
     ADD_SUBDIRECTORY(Rendering/Testing)
-    ADD_SUBDIRECTORY(VolumeRendering/Testing)
+    IF(VTK_USE_VOLUMERENDERING)
+      ADD_SUBDIRECTORY(VolumeRendering/Testing)
+    ENDIF(VTK_USE_VOLUMERENDERING)
     ADD_SUBDIRECTORY(Hybrid/Testing)
     ADD_SUBDIRECTORY(Widgets/Testing)
   ENDIF(VTK_USE_RENDERING)
@@ -1453,10 +1478,12 @@ IF(NOT VTK_INSTALL_NO_DEVELOPMENT)
     ${VTK_BINARY_DIR}/vtkGenericFilteringInstantiator.h)
   IF(VTK_USE_RENDERING)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkRenderingInstantiator.h)
-    SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkVolumeRenderingInstantiator.h)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkHybridInstantiator.h)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkWidgetsInstantiator.h)
   ENDIF(VTK_USE_RENDERING)
+  IF(VTK_USE_VOLUMERENDERING)
+    SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkVolumeRenderingInstantiator.h)
+  ENDIF(VTK_USE_VOLUMERENDERING)
   IF(VTK_USE_PARALLEL)
     SET(__inst_files ${__inst_files} ${VTK_BINARY_DIR}/vtkParallelInstantiator.h)
   ENDIF(VTK_USE_PARALLEL)
