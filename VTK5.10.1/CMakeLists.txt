@@ -373,6 +373,15 @@ VTK_DEPENDENT_OPTION(VTK_USE_GLSL_SHADERS "Build pixel and vertex shader support
 VTK_DEPENDENT_OPTION(VTK_USE_CHARTS "Build VTK chart support (OpenGL based)" ON
   "VTK_USE_RENDERING;VTK_USE_VIEWS" OFF)
 
+IF(VTK_CARDIOFLOW_MINIMAL_IO)
+  SET(VTK_USE_INFOVIS OFF CACHE BOOL
+    "Build the vtkInfovis kit. Needed for performing information visualization." FORCE)
+  SET(VTK_USE_VIEWS OFF CACHE BOOL
+    "Build the vtkViews kit. Needed for creating packaged and linked views." FORCE)
+  SET(VTK_USE_CHARTS OFF CACHE BOOL
+    "Build VTK chart support (OpenGL based)" FORCE)
+ENDIF(VTK_CARDIOFLOW_MINIMAL_IO)
+
 VTK_DEPENDENT_OPTION(VTK_USE_CHEMISTRY "Build VTK chemistry support" OFF
   "VTK_USE_RENDERING" OFF)
 

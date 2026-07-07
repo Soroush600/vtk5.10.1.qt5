@@ -3,10 +3,12 @@
 /build-qt5-qvtk/
 /build-cardioflow-vtk/
 /build-cardioflow-vtk-minio/
+/build-cardioflow-vtk-nocharts/
 /bin/
 /bin-qt5-qvtk/
 /bin-cardioflow-vtk/
 /bin-cardioflow-vtk-minio/
+/bin-cardioflow-vtk-nocharts/
 
 # QVTK demo build/package outputs
 /QVTKDemo/build/
