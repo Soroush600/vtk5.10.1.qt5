@@ -83,6 +83,7 @@
 - `stage67-assembly-transform`：加入轻量 `vtkAssembly`，管理多个 `vtkProp3D` 子节点，并在 bounds 计算中体现父子 transform 累计。
 - `stage68-renderer-layering`：让 `vtkRenderer` 保存 layer，并让 render window 按 layer 顺序渲染多个 renderer。
 - `stage69-renderer-viewport`：为 `vtkRenderer` 加入归一化 viewport，并让 render window 把它换算成像素级 OpenGL viewport。
+- `stage70-multiple-renderers`：让 `vtkMiniViewer` 同时配置主 renderer 和 overlay renderer，形成多 renderer 的最小应用闭环。
 
 ## 阅读建议
 
