@@ -118,7 +118,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage136-data-array-types`：扩展 `vtkDataArray` 具体类型，加入 int、double、unsigned char 三种数组并保留统一组件访问接口。
 - `stage137-typed-array-dispatch`：加入教学版 `vtkTypedArrayDispatcher`，把 `vtkDataArray*` 分派到 float、double、int、unsigned char 类型化 worker。
 - `stage138-dataset-bounds-cache`：为 `vtkPolyData` 和 `vtkUnstructuredGrid` 加入 bounds 缓存、构建时间和 `Modified()` 失效策略。
-- `stage139-dataset-copy-summary`：总结数据结构复制、浅拷贝、深拷贝和结构拷贝语义。
+- `stage139-dataset-copy-summary`：加入 `vtkDataSetCopySummary`，总结 `CopyStructure`、`ShallowCopy`、`DeepCopy` 的结构、属性和所有权语义。
 - `stage140-dataset-overview`：形成数据集体系总览，连接 DataObject、DataSet、PolyData、ImageData、UnstructuredGrid。
 
 完成后，MiniVTK 可以解释 VTK 为什么把数据对象分成 DataObject、DataSet、PolyData、ImageData 和 UnstructuredGrid。
