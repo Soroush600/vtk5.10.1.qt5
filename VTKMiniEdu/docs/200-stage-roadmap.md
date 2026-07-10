@@ -183,7 +183,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 
 - `stage181-module-layout-notes`：加入 `vtkModuleLayoutNotes`，整理 MiniVTK 模块边界和对应 VTK 源码目录。
 - `stage182-class-hierarchy-dumper`：加入 `vtkClassHierarchyDumper`，手工登记并输出 MiniVTK 类继承关系。
-- `stage183-object-registry`：加入运行时对象注册表。
+- `stage183-object-registry`：加入 `vtkObjectRegistry`，运行时登记对象指针并按类统计。
 - `stage184-live-object-report`：输出当前存活对象，辅助发现引用计数问题。
 - `stage185-render-resource-report`：输出 GPU 资源报告。
 - `stage186-pipeline-inspector`：查看算法输入端口、输出端口和连接关系。
