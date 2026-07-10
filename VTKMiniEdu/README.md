@@ -76,6 +76,7 @@
 - `stage60-mini-application-shell`：加入 `vtkMiniApplication`，把 viewer、窗口配置、输入文件和 logger 收束成应用入口。
 - `stage61-polydata-lines-rendering`：让 `vtkOpenGLPolyDataMapper` 把 `vtkPolyData` 的线段 cell 展开为独立线段顶点缓冲，并在原生 OpenGL 窗口中绘制。
 - `stage62-polydata-points-rendering`：加入 vertex cell，让 `vtkPolyData` 中的独立点可以通过点顶点缓冲和 `GL_POINTS` 绘制。
+- `stage63-prop-base`：提炼 `vtkProp`，让 `vtkActor` 拥有统一的可渲染对象基类和公共 Render 入口。
 
 ## 阅读建议
 
