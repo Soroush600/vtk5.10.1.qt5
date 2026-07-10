@@ -103,6 +103,7 @@
 - `stage87-progress-event`：加入 `ProgressEvent`，让算法真正执行 `RequestData()` 时通过 observer 报告 0.0 到 1.0 的进度。
 - `stage88-error-event`：加入 `ErrorEvent` / `WarningEvent` 和算法错误状态，让 reader 文件错误通过 observer 传播。
 - `stage89-pipeline-debug-trace`：让 `vtkExecutive` 可挂接 `vtkDebugLogger`，记录 request update、RequestData 执行和 cache hit。
+- `stage90-reader-factory`：加入 `vtkReaderFactory`，根据文件扩展名创建教学版 PolyData、STL 或 OBJ reader。
 
 ## 阅读建议
 
