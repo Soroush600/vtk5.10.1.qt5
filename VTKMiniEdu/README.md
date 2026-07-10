@@ -96,6 +96,7 @@
 - `stage80-dataset-base`：提炼 `vtkDataSet`，把点数、cell 数和 bounds 这些几何数据集公共接口放到 `vtkPolyData` 之上。
 - `stage81-executive-lite`：加入极简 `vtkExecutive`，让算法 `Update()` 先进入 executive，再由它调度内部执行。
 - `stage82-pipeline-request-object`：加入极简 `vtkPipelineRequest`，让 executive 用 `REQUEST_DATA` 表达一次数据生成请求。
+- `stage83-information-object`：加入极简 `vtkInformation`，让 request 可以携带字符串和整数形式的管线元信息。
 
 ## 阅读建议
 
