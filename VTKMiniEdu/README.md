@@ -86,6 +86,7 @@
 - `stage70-multiple-renderers`：让 `vtkMiniViewer` 同时配置主 renderer 和 overlay renderer，形成多 renderer 的最小应用闭环。
 - `stage71-cell-array`：加入 `vtkCellArray`，用通用可变长度 point id 列表表达 cell，并让 `vtkPolyData` 的 lines 暴露该结构。
 - `stage72-polyline-cell`：加入 polyline cell，用 `vtkCellArray` 保存多个 point id，并在 mapper 中展开为连续线段绘制。
+- `stage73-polygon-cell`：加入 polygon cell，用 `vtkCellArray` 保存多边形 point id，并在 mapper 中扇形三角化为三角形顶点。
 
 ## 阅读建议
 
