@@ -80,6 +80,7 @@
 - `stage64-prop3d-base`：提炼 `vtkProp3D`，把 3D 对象共有的 transform 从 Actor 上移到三维 prop 基类。
 - `stage65-actor-visibility-pickable`：为 `vtkActor` 加入 visibility、pickable、dragable 开关，并让渲染、bounds 和拾取路径使用这些状态。
 - `stage66-prop-collection`：加入 `vtkPropCollection`，让 renderer 通过 view props 保存可渲染对象集合，同时保留 Actor 兼容接口。
+- `stage67-assembly-transform`：加入轻量 `vtkAssembly`，管理多个 `vtkProp3D` 子节点，并在 bounds 计算中体现父子 transform 累计。
 
 ## 阅读建议
 
