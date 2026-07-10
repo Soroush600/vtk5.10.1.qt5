@@ -186,7 +186,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage183-object-registry`：加入 `vtkObjectRegistry`，运行时登记对象指针并按类统计。
 - `stage184-live-object-report`：加入 `vtkLiveObjectReport`，根据对象注册表输出存活对象数量、分类统计和残留警告。
 - `stage185-render-resource-report`：加入 `vtkRenderResourceReport`，统计并输出 OpenGL buffer、VAO、texture、shader 和 framebuffer 数量。
-- `stage186-pipeline-inspector`：查看算法输入端口、输出端口和连接关系。
+- `stage186-pipeline-inspector`：加入 `vtkPipelineInspector`，记录并输出算法节点、端口数量和连接关系。
 - `stage187-scene-inspector`：查看 renderer、actor、mapper、data 的场景结构。
 - `stage188-property-editor-lite`：运行时修改颜色、线宽、点大小和显示模式。
 - `stage189-camera-control-panel-lite`：运行时修改相机位置、焦点、投影和裁剪范围。
