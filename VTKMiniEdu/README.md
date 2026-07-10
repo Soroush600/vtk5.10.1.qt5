@@ -70,6 +70,7 @@
 - `stage54-elevation-filter`：加入 `vtkElevationFilter`，根据点在方向线上的投影生成点标量。
 - `stage55-contour-filter-lite`：加入轻量 `vtkContourFilter`，从三角形点标量中插值生成等值线段。
 - `stage56-clip-polydata-lite`：加入轻量 `vtkClipPolyData`，按平面正侧保留或丢弃三角形。
+- `stage57-plane-implicit-function`：加入 `vtkImplicitFunction` 和 `vtkPlane`，让 clip filter 使用隐函数分类点。
 
 ## 阅读建议
 
