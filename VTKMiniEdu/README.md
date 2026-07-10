@@ -89,6 +89,7 @@
 - `stage73-polygon-cell`：加入 polygon cell，用 `vtkCellArray` 保存多边形 point id，并在 mapper 中扇形三角化为三角形顶点。
 - `stage74-cell-types`：加入 VTK 风格 cell type 常量，并让 `vtkPolyData` 按全局 cell 插入顺序记录和查询 cell 类型。
 - `stage75-cell-data-scalar-mapping`：让 mapper 在没有点标量时使用 cell scalars，并把一个 triangle cell 的颜色复制到其生成的所有顶点。
+- `stage76-point-cell-id-mapping`：让 mapper 记录渲染顶点到原始 point id 和 cell id 的映射，先覆盖 triangle 顶点展开路径。
 
 ## 阅读建议
 
