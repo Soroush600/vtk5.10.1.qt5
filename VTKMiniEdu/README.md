@@ -54,6 +54,7 @@
 - `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
 - `stage39-selection-highlight`：把 picking 结果转成可见的 Actor 级高亮。
 - `stage40-mini-viewer-framework`：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
+- `stage41-render-state`：加入 `vtkRenderState`，保存当前帧 renderer、camera、窗口尺寸、aspect ratio 和 frame id。
 
 ## 阅读建议
 
