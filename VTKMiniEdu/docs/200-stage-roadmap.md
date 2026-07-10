@@ -190,7 +190,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage187-scene-inspector`：加入 `vtkSceneInspector`，记录并输出 renderer、actor、mapper、data 的场景结构。
 - `stage188-property-editor-lite`：加入 `vtkPropertyEditorLite`，运行时修改颜色、线宽、点大小和显示模式。
 - `stage189-camera-control-panel-lite`：加入 `vtkCameraControlPanelLite`，运行时修改相机位置、焦点、投影和裁剪范围。
-- `stage190-mini-console-commands`：加入文本命令控制 viewer。
+- `stage190-mini-console-commands`：加入 `vtkMiniConsoleCommands`，用文本命令修改 viewer 的 actor 属性和 active camera。
 - `stage191-scripted-scene-file`：用简单脚本文本构建场景。
 - `stage192-regression-image-test-lite`：保存和比较渲染图像结果。
 - `stage193-golden-data-test`：保存和比较 reader/filter 输出数据。
