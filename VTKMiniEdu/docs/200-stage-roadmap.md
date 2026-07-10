@@ -154,7 +154,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 
 这一段让原生 3D 窗口更接近真实 VTK viewer 的交互结构。
 
-- `stage161-area-picker`：加入屏幕矩形框选。
+- `stage161-area-picker`：加入 `vtkAreaPicker`，保存屏幕矩形区域并记录落入区域的 actor 选择结果。
 - `stage162-frustum-selection`：由屏幕矩形生成世界空间视锥。
 - `stage163-hardware-pick-result`：把硬件选择结果封装成对象。
 - `stage164-selection-node`：加入 `vtkSelectionNode`，表达 actor、cell 或 point 选择。

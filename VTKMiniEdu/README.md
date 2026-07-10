@@ -174,6 +174,7 @@
 - `stage158-information-debug-dump`：加入 `vtkInformationDebugDump`，把 request 中的 `request-name` 和 `update-extent` 输出为可读文本。
 - `stage159-pipeline-case-study`：加入 `vtkPipelineCaseStudy`，串起 `vtkSphereSource -> vtkPolyDataNormals -> vtkPolyDataMapper` 的完整阅读样例。
 - `stage160-pipeline-overview`：加入 `vtkPipelineOverview`，总结 Algorithm、Executive、Request、Information 和 Mapper 的职责关系。
+- `stage161-area-picker`：加入 `vtkAreaPicker`，保存屏幕矩形区域并记录落入区域的 actor 选择结果。
 
 ## 1-100 总览
 
