@@ -130,7 +130,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage141-information-key`：加入 `vtkInformationKey`，让 `vtkInformation` 支持以 `location::name` key 对象读写 integer、string 和 extent。
 - `stage142-information-key-types`：加入 integer、string、double-vector 三种 typed information key，并让 key 自己封装 `Set/Get`。
 - `stage143-executive-request-pipeline`：让 `vtkExecutive` 一次 update 记录 `REQUEST_INFORMATION`、`REQUEST_UPDATE_EXTENT`、`REQUEST_DATA` 三段 request。
-- `stage144-pipeline-timestamps`：区分算法 MTime、数据 MTime 和执行时间。
+- `stage144-pipeline-timestamps`：区分算法 MTime、输出数据 MTime 和执行时间，并说明跨对象时间戳必须来自统一时间源。
 - `stage145-demand-driven-pipeline`：让 executive 根据时间戳和 request 判断是否需要执行。
 - `stage146-source-filter-sink`：明确 source、filter、sink 三类算法角色。
 - `stage147-multi-input-filter`：加入双输入 filter，展示多个 input port 的调度。
