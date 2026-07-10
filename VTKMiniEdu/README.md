@@ -75,6 +75,7 @@
 - `stage59-debug-logger`：加入 `vtkDebugLogger`，按分类记录教学版渲染、资源和管线事件。
 - `stage60-mini-application-shell`：加入 `vtkMiniApplication`，把 viewer、窗口配置、输入文件和 logger 收束成应用入口。
 - `stage61-polydata-lines-rendering`：让 `vtkOpenGLPolyDataMapper` 把 `vtkPolyData` 的线段 cell 展开为独立线段顶点缓冲，并在原生 OpenGL 窗口中绘制。
+- `stage62-polydata-points-rendering`：加入 vertex cell，让 `vtkPolyData` 中的独立点可以通过点顶点缓冲和 `GL_POINTS` 绘制。
 
 ## 阅读建议
 
