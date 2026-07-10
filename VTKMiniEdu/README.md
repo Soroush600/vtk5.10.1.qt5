@@ -121,6 +121,7 @@
 - `stage105-opengl-error-check`：加入 `vtkOpenGLErrorChecker`，统一记录 OpenGL 后端错误码、操作名和调试日志。
 - `stage106-framebuffer-object`：加入 `vtkOpenGLFramebufferObject`，封装教学版 FBO 句柄、color texture、depth attachment、绑定和释放状态。
 - `stage107-offscreen-render`：加入 `vtkOffscreenRenderTarget`，组合 color texture 和 FBO，表达离屏渲染一帧的 begin/end 生命周期。
+- `stage108-render-to-image`：加入 `vtkImageBuffer`，让离屏目标可以把 color texture 的 RGBA 像素读回为内存图像。
 
 ## 1-100 总览
 
