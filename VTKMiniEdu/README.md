@@ -72,6 +72,7 @@
 - `stage56-clip-polydata-lite`：加入轻量 `vtkClipPolyData`，按平面正侧保留或丢弃三角形。
 - `stage57-plane-implicit-function`：加入 `vtkImplicitFunction` 和 `vtkPlane`，让 clip filter 使用隐函数分类点。
 - `stage58-gpu-resource-manager`：加入 `vtkGPUResourceManager`，集中管理 buffer 上传时间戳和统一释放。
+- `stage59-debug-logger`：加入 `vtkDebugLogger`，按分类记录教学版渲染、资源和管线事件。
 
 ## 阅读建议
 
