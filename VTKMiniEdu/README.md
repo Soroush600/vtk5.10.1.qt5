@@ -165,6 +165,7 @@
 - `stage149-pass-through-filter`：加入 `vtkPassThroughFilter`，用不改变几何的 filter 观察 pipeline 执行和 cache hit。
 - `stage150-streaming-extent`：加入 `vtkStreamingExtentSource`，用 whole extent 和 update extent 展示局部数据请求。
 - `stage151-image-streaming`：加入 `vtkStreamingImageSource`，把 requested extent 映射为局部 `vtkImageData` dimensions 和 scalar buffer。
+- `stage152-abort-execute`：给 `vtkPolyDataAlgorithm` 加入协作式 abort flag，并让 executive 记录最近一次数据请求是否中断。
 
 ## 1-100 总览
 
