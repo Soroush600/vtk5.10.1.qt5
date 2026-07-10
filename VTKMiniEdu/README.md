@@ -127,6 +127,7 @@
 - `stage111-hardware-selector-lite`：加入轻量 `vtkHardwareSelector`，封装选择区域、离屏选择缓冲、selection pass 和像素 id 解码。
 - `stage112-translucent-pass`：加入 `vtkTranslucentPass` 和 property opacity，把 actor 分为 opaque 与 translucent 两组并先画不透明对象。
 - `stage113-alpha-blend-state`：在 `vtkOpenGLState` 中加入 blend 状态缓存，并让 translucent pass 在透明段打开 alpha blending。
+- `stage114-depth-peeling-lite`：加入教学版 `vtkDepthPeelingPass`，用多层离屏目标和 depth image 表达透明对象多 pass 剥离流程。
 
 ## 1-100 总览
 
