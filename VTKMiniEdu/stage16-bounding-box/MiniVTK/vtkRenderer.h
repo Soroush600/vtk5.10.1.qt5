@@ -1,0 +1,111 @@
+#pragma once
+
+#include "vtkActor.h"
+#include "vtkCamera.h"
+#include "vtkLight.h"
+
+#include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <GL/gl.h>
+#endif
+
+class vtkRenderer
+{
+public:
+  void AddActor(vtkActor* actor) { this->Actors.push_back(actor); }
+  int GetNumberOfActors() const { return static_cast<int>(this->Actors.size()); }
+  vtkActor* GetActor(int index) const
+  {
+    if (index < 0 || index >= static_cast<int>(this->Actors.size()))
+    {
+      return 0;
+    }
+    return this->Actors[static_cast<size_t>(index)];
+  }
+
+  vtkCamera* GetActiveCamera() { return &this->Camera; }
+  void AddLight(vtkLight* light) { this->Lights.push_back(light); }
+  int GetNumberOfLights() const { return static_cast<int>(this->Lights.size()); }
+  vtkLight* GetLight(int index) const
+  {
+    if (index < 0 || index >= static_cast<int>(this->Lights.size()))
+    {
+      return 0;
+    }
+    return this->Lights[static_cast<size_t>(index)];
+  }
+
+  vtkBoundingBox ComputeVisiblePropBounds()
+  {
+    vtkBoundingBox bounds;
+    for (size_t i = 0; i < this->Actors.size(); ++i)
+    {
+      if (this->Actors[i])
+      {
+        bounds.AddBox(this->Actors[i]->GetBounds());
+      }
+    }
+    return bounds;
+  }
+
+  void Render()
+  {
+#ifdef _WIN32
+    this->ApplyLights();
+#endif
+    for (size_t i = 0; i < this->Actors.size(); ++i)
+    {
+      if (this->Actors[i])
+      {
+        this->Actors[i]->Render();
+      }
+    }
+  }
+
+private:
+#ifdef _WIN32
+  void ApplyLights()
+  {
+    glEnable(GL_LIGHTING);
+    for (int i = 0; i < 8; ++i)
+    {
+      glDisable(static_cast<GLenum>(GL_LIGHT0 + i));
+    }
+
+    const size_t count = this->Lights.size() < 8 ? this->Lights.size() : 8;
+    for (size_t i = 0; i < count; ++i)
+    {
+      vtkLight* light = this->Lights[i];
+      if (!light)
+      {
+        continue;
+      }
+      const GLenum glLight = static_cast<GLenum>(GL_LIGHT0 + i);
+      const vtkVec3 position = light->GetPosition();
+      const vtkVec3 color = light->GetColor();
+      const GLfloat glPosition[4] = {
+        static_cast<GLfloat>(position.x),
+        static_cast<GLfloat>(position.y),
+        static_cast<GLfloat>(position.z),
+        1.0f
+      };
+      const GLfloat glDiffuse[4] = {
+        static_cast<GLfloat>(color.x * light->GetIntensity()),
+        static_cast<GLfloat>(color.y * light->GetIntensity()),
+        static_cast<GLfloat>(color.z * light->GetIntensity()),
+        1.0f
+      };
+      glEnable(glLight);
+      glLightfv(glLight, GL_POSITION, glPosition);
+      glLightfv(glLight, GL_DIFFUSE, glDiffuse);
+      glLightfv(glLight, GL_SPECULAR, glDiffuse);
+    }
+  }
+#endif
+
+  std::vector<vtkActor*> Actors;
+  std::vector<vtkLight*> Lights;
+  vtkCamera Camera;
+};

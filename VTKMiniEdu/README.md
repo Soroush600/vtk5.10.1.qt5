@@ -1,0 +1,50 @@
+# VTKMiniEdu
+
+这是一个教学用 MiniVTK 源码目录，用来学习 VTK 5 风格的原生 OpenGL 渲染封装思路。
+
+本目录不修改、不依赖现有 `VTK5.10.1` 源码树。每个 stage 都是独立代码目录，故意不共享源码，方便逐阶段对比学习。
+
+代码保留 VTK 风格类名，但不兼容真实 VTK 的 ABI/API。
+
+## 文档约定
+
+`VTKMiniEdu` 相关设计文档、说明文档统一使用中文。
+
+代码里的类名、函数名和文件名保持 VTK/C++ 风格；如果需要写代码注释，也优先使用中文说明设计意图。
+
+## 阶段目录
+
+- `stage01-static-opengl`：原生 Win32 OpenGL 独立窗口，显示一个程序生成的球体。
+- `stage02-interactor`：加入 Win32 鼠标交互和 Trackball 风格相机控制。
+- `stage03-camera-model`：提炼 `vtkCamera`，保存 position、focal point、view up。
+- `stage04-actor-property`：加入 `vtkProperty`，控制颜色、点线面显示方式和线宽点大小。
+- `stage05-transform`：加入 `vtkMatrix4x4`、`vtkTransform` 和 Actor 模型变换。
+- `stage06-multiple-actors`：Renderer 支持多个 Actor，展示场景列表管理。
+- `stage07-lighting`：加入 `vtkLight`，把灯光状态翻译到 OpenGL 固定管线。
+- `stage08-polydata-normals`：加入 `vtkPolyDataNormals`，为光照准备点法线。
+- `stage09-basic-pipeline`：加入最小数据管线，支持 `GetOutputPort()` 和 `SetInputConnection()`。
+- `stage10-modified-time`：加入 ModifiedTime 和算法缓存，展示管线按需更新。
+- `stage11-object-base`：加入 `vtkObjectBase`、`vtkObject` 和引用计数基础。
+- `stage12-smart-pointer`：加入 `vtkSmartPointer` 和 `vtkNew`，简化对象生命周期管理。
+- `stage13-object-factory-lite`：加入极简对象工厂，`vtkRenderWindow::New()` 返回 Win32 OpenGL 实现。
+- `stage14-command-observer`：加入 `vtkCommand`、`vtkCallbackCommand` 和事件观察者机制。
+- `stage15-picker`：加入 `vtkPicker`，支持世界空间射线拾取 Actor。
+- `stage16-bounding-box`：加入 `vtkBoundingBox`，支持 PolyData、Actor、Renderer 的 bounds。
+- `stage17-reset-camera`：加入 `vtkRenderer::ResetCamera()`，根据场景 bounds 自动摆放相机。
+- `stage18-clipping-range`：加入相机裁剪范围，并传递给 `gluPerspective`。
+- `stage19-view-angle`：加入相机 ViewAngle，并让 `ResetCamera()` 和投影矩阵使用它。
+- `stage20-parallel-projection`：加入平行投影模式，并在 `glOrtho` 和 `gluPerspective` 间切换。
+
+## 阅读建议
+
+每个 stage 都包含：
+
+```text
+MiniVTK/      教学版 VTK 风格源码
+Demo/         可运行的原生 3D 窗口示例
+Tests/        当前阶段的最小行为测试
+docs/         中文设计说明
+CMakeLists.txt
+```
+
+建议按阶段顺序阅读。每一阶段都从上一阶段复制而来，但目录之间不共享源码，所以可以直接对比相邻 stage 的差异，观察某个 VTK 概念是如何被一步步提炼出来的。
