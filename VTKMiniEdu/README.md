@@ -101,6 +101,7 @@
 - `stage85-multiple-output-ports`：让 `vtkPolyDataAlgorithm` 用输出端口向量管理多个 `vtkAlgorithmOutput`，端口对象记录 producer 和 index。
 - `stage86-update-extent-lite`：加入轻量 update extent，让算法把 6 元整数范围写入 `REQUEST_DATA` 的 `vtkInformation`。
 - `stage87-progress-event`：加入 `ProgressEvent`，让算法真正执行 `RequestData()` 时通过 observer 报告 0.0 到 1.0 的进度。
+- `stage88-error-event`：加入 `ErrorEvent` / `WarningEvent` 和算法错误状态，让 reader 文件错误通过 observer 传播。
 
 ## 阅读建议
 

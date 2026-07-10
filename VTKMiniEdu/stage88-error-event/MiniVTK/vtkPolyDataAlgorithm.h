@@ -1,0 +1,266 @@
+#pragma once
+
+#include "vtkAlgorithmOutput.h"
+#include "vtkExecutive.h"
+#include "vtkObject.h"
+#include "vtkPolyData.h"
+
+#include <array>
+#include <string>
+#include <vector>
+
+class vtkPolyDataAlgorithm : public vtkObject
+{
+public:
+  vtkPolyDataAlgorithm()
+    : BuildTime(0),
+      ExecuteCount(0)
+    , HasUpdateExtent(false)
+    , Progress(0.0)
+    , ErrorFlag(false)
+    , LastError()
+  {
+    this->OutputPorts.push_back(vtkAlgorithmOutput());
+    this->OutputPorts[0].SetProducer(this, 0);
+    this->Executive.SetAlgorithm(this);
+  }
+
+  virtual ~vtkPolyDataAlgorithm() {}
+
+  vtkAlgorithmOutput* GetOutputPort()
+  {
+    return this->GetOutputPort(0);
+  }
+
+  vtkAlgorithmOutput* GetOutputPort(int port)
+  {
+    if (port < 0 || port >= static_cast<int>(this->OutputPorts.size()))
+    {
+      return 0;
+    }
+    return &this->OutputPorts[static_cast<size_t>(port)];
+  }
+
+  vtkAlgorithmOutput* AddOutputPort()
+  {
+    const int index = static_cast<int>(this->OutputPorts.size());
+    this->OutputPorts.push_back(vtkAlgorithmOutput());
+    this->OutputPorts.back().SetProducer(this, index);
+    this->Modified();
+    return &this->OutputPorts.back();
+  }
+
+  int GetNumberOfOutputPorts() const
+  {
+    return static_cast<int>(this->OutputPorts.size());
+  }
+
+  vtkPolyData* GetOutput()
+  {
+    return &this->Output;
+  }
+
+  void SetUpdateExtent(const int extent[6])
+  {
+    for (int i = 0; i < 6; ++i)
+    {
+      this->UpdateExtent[static_cast<size_t>(i)] = extent ? extent[i] : 0;
+    }
+    this->HasUpdateExtent = true;
+    this->Modified();
+  }
+
+  void ClearUpdateExtent()
+  {
+    this->HasUpdateExtent = false;
+    this->Modified();
+  }
+
+  bool GetUpdateExtent(int extent[6]) const
+  {
+    if (!this->HasUpdateExtent)
+    {
+      return false;
+    }
+    for (int i = 0; i < 6; ++i)
+    {
+      extent[i] = this->UpdateExtent[static_cast<size_t>(i)];
+    }
+    return true;
+  }
+
+  void SetInputConnection(vtkAlgorithmOutput* input)
+  {
+    this->SetInputConnection(0, input);
+  }
+
+  void SetInputConnection(int port, vtkAlgorithmOutput* input)
+  {
+    if (port < 0)
+    {
+      return;
+    }
+    this->EnsureInputPort(port);
+    this->InputConnections[static_cast<size_t>(port)].clear();
+    if (input)
+    {
+      this->InputConnections[static_cast<size_t>(port)].push_back(input);
+    }
+    this->Modified();
+  }
+
+  void AddInputConnection(int port, vtkAlgorithmOutput* input)
+  {
+    if (port < 0 || !input)
+    {
+      return;
+    }
+    this->EnsureInputPort(port);
+    this->InputConnections[static_cast<size_t>(port)].push_back(input);
+    this->Modified();
+  }
+
+  int GetNumberOfInputPorts() const
+  {
+    return static_cast<int>(this->InputConnections.size());
+  }
+
+  int GetNumberOfInputConnections(int port) const
+  {
+    if (port < 0 || port >= static_cast<int>(this->InputConnections.size()))
+    {
+      return 0;
+    }
+    return static_cast<int>(this->InputConnections[static_cast<size_t>(port)].size());
+  }
+
+  vtkAlgorithmOutput* GetInputConnection(int port, int index) const
+  {
+    if (port < 0 || port >= static_cast<int>(this->InputConnections.size()))
+    {
+      return 0;
+    }
+    const std::vector<vtkAlgorithmOutput*>& connections =
+      this->InputConnections[static_cast<size_t>(port)];
+    if (index < 0 || index >= static_cast<int>(connections.size()))
+    {
+      return 0;
+    }
+    return connections[static_cast<size_t>(index)];
+  }
+
+  void Update()
+  {
+    this->Executive.Update();
+  }
+
+  vtkExecutive* GetExecutive()
+  {
+    return &this->Executive;
+  }
+
+  void UpdateInternal()
+  {
+    const unsigned long inputTime = this->GetInputMTime();
+    if (this->BuildTime >= this->GetMTime() && this->BuildTime >= inputTime)
+    {
+      return;
+    }
+    this->UpdateProgress(0.0);
+    this->RequestData();
+    this->BuildTime = this->NextTime();
+    ++this->ExecuteCount;
+    this->UpdateProgress(1.0);
+  }
+
+  unsigned long GetBuildTime() const
+  {
+    return this->BuildTime;
+  }
+
+  int GetExecuteCount() const
+  {
+    return this->ExecuteCount;
+  }
+
+  double GetProgress() const
+  {
+    return this->Progress;
+  }
+
+  void UpdateProgress(double progress)
+  {
+    this->Progress = progress;
+    this->InvokeEvent(vtkCommand::ProgressEvent, &this->Progress);
+  }
+
+  void ReportError(const std::string& message)
+  {
+    this->ErrorFlag = true;
+    this->LastError = message;
+    this->InvokeEvent(vtkCommand::ErrorEvent, const_cast<char*>(this->LastError.c_str()));
+  }
+
+  bool HasError() const
+  {
+    return this->ErrorFlag;
+  }
+
+  const char* GetLastError() const
+  {
+    return this->LastError.c_str();
+  }
+
+  void ClearError()
+  {
+    this->ErrorFlag = false;
+    this->LastError.clear();
+  }
+
+protected:
+  void EnsureInputPort(int port)
+  {
+    const size_t requiredSize = static_cast<size_t>(port + 1);
+    if (this->InputConnections.size() < requiredSize)
+    {
+      this->InputConnections.resize(requiredSize);
+    }
+  }
+
+  virtual void RequestData() = 0;
+  virtual unsigned long GetInputMTime() const
+  {
+    return 0;
+  }
+
+  vtkPolyData Output;
+
+private:
+  unsigned long BuildTime;
+  int ExecuteCount;
+  bool HasUpdateExtent;
+  std::array<int, 6> UpdateExtent;
+  double Progress;
+  bool ErrorFlag;
+  std::string LastError;
+  std::vector<vtkAlgorithmOutput> OutputPorts;
+  vtkExecutive Executive;
+  std::vector<std::vector<vtkAlgorithmOutput*> > InputConnections;
+};
+
+inline void vtkExecutive::Update()
+{
+  ++this->UpdateCount;
+  this->LastRequest.SetRequestType(VTK_REQUEST_DATA);
+  this->LastRequest.GetInformation()->Clear();
+  this->LastRequest.GetInformation()->SetString("request-name", "REQUEST_DATA");
+  if (this->Algorithm)
+  {
+    int updateExtent[6] = { 0, 0, 0, 0, 0, 0 };
+    if (this->Algorithm->GetUpdateExtent(updateExtent))
+    {
+      this->LastRequest.GetInformation()->SetExtent("update-extent", updateExtent);
+    }
+    this->Algorithm->UpdateInternal();
+  }
+}
