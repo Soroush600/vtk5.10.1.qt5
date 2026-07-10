@@ -198,6 +198,7 @@
 - `stage182-class-hierarchy-dumper`：加入 `vtkClassHierarchyDumper`，手工登记并输出 MiniVTK 类继承关系。
 - `stage183-object-registry`：加入 `vtkObjectRegistry`，运行时登记对象指针并按类统计。
 - `stage184-live-object-report`：加入 `vtkLiveObjectReport`，根据对象注册表输出存活对象数量、分类统计和残留警告。
+- `stage185-render-resource-report`：加入 `vtkRenderResourceReport`，统计并输出 OpenGL buffer、VAO、texture、shader 和 framebuffer 数量。
 
 ## 1-100 总览
 
