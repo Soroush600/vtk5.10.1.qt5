@@ -667,7 +667,7 @@ stage15-picker
 目标：
 
 ```text
-鼠标点击选择 Actor
+用世界空间射线选择 Actor
 ```
 
 新增核心类：
@@ -688,8 +688,9 @@ vtkCamera
 学习重点：
 
 ```text
-屏幕坐标到世界射线
+picker 如何遍历 Renderer 中的 Actor
 actor bounds
+射线和近似包围体相交
 选择结果
 交互系统如何使用 picker
 ```
@@ -713,7 +714,7 @@ stage16-bounding-box
 目标：
 
 ```text
-加入 bounds 计算和 ResetCamera
+加入 bounds 计算
 ```
 
 新增核心类：
@@ -737,7 +738,6 @@ vtkCamera
 数据 bounds
 actor bounds
 scene bounds
-ResetCamera
 picker 为什么需要 bounds
 ```
 
@@ -748,168 +748,169 @@ picker 为什么需要 bounds
 不做空数据复杂处理
 ```
 
-## Stage 17: STL Reader
+## Stage 17: Reset Camera
 
 目录名：
 
 ```text
-stage17-stl-reader
+stage17-reset-camera
 ```
 
 目标：
 
 ```text
-读取 STL 三角网格
+根据场景 bounds 自动摆放相机
 ```
 
 新增核心类：
 
 ```text
-vtkSTLReader
+vtkRenderer::ResetCamera()
 ```
 
 学习重点：
 
 ```text
-Reader 也是 source
-文件内容如何转换成 vtkPolyData
-Mapper 不关心数据来自哪里
+Renderer 如何汇总可见 Actor 的 bounds
+相机焦点如何对准场景中心
+相机距离如何根据 bounds 大小估算
+ResetCamera 为什么依赖 bounds
 ```
 
 简化：
 
 ```text
-优先支持 ASCII STL
-Binary STL 可选
-不做错误恢复
-不做复杂文件编码处理
+固定从 -Y 方向观察
+固定 Z 轴为 ViewUp
+不考虑窗口宽高比
+不做完整裁剪范围计算
 ```
 
-## Stage 18: VTK Legacy Reader
+## Stage 18: Clipping Range
 
 目录名：
 
 ```text
-stage18-vtk-legacy-reader
+stage18-clipping-range
 ```
 
 目标：
 
 ```text
-读取简化版 legacy .vtk PolyData 文件
+把相机 near/far 裁剪范围传递给 OpenGL 投影矩阵
 ```
 
 新增核心类：
 
 ```text
-vtkPolyDataReader
+vtkCamera::SetClippingRange()
+vtkCamera::GetClippingRange()
+vtkRenderer::ResetCameraClippingRange()
 ```
 
 学习重点：
 
 ```text
-VTK 文件格式如何对应 vtkPolyData
-POINTS
-POLYGONS
-Reader 输出与 Mapper 解耦
+裁剪范围为什么属于 Camera
+Renderer 如何根据 bounds 和相机方向估算 near/far
+RenderWindow 如何把 Camera 状态翻译成 gluPerspective 参数
+裁剪范围和深度缓冲精度的关系
 ```
 
 简化：
 
 ```text
-只支持 ASCII
-只支持 POINTS 和 POLYGONS
-只支持三角形
-不支持 scalar/vector attribute
+只做一个简化估算
+不做真实 VTK 的复杂裁剪算法
+不做用户自定义裁剪面
+不做 ResetCameraClippingRange(bounds) 重载
 ```
 
-## Stage 19: Modern OpenGL VBO
+## Stage 19: View Angle
 
 目录名：
 
 ```text
-stage19-modern-opengl-vbo
+stage19-view-angle
 ```
 
 目标：
 
 ```text
-把 immediate mode 改成 VBO/VAO/shader
+把透视投影视角提炼到 vtkCamera
 ```
 
 新增核心类：
 
 ```text
-vtkOpenGLBufferObject
-vtkOpenGLVertexArrayObject
-vtkShaderProgram
+vtkCamera::SetViewAngle()
+vtkCamera::GetViewAngle()
 ```
 
 强化类：
 
 ```text
-vtkPolyDataMapper
+vtkRenderer
+vtkWin32OpenGLRenderWindow
 ```
 
 学习重点：
 
 ```text
-Mapper 如何缓存 GPU 资源
-什么时候重新上传顶点数据
-shader 如何替代固定管线
+ViewAngle 如何影响透视投影
+ResetCamera 如何根据 ViewAngle 估算相机距离
+RenderWindow 如何把 ViewAngle 传给 gluPerspective
 ```
 
 简化：
 
 ```text
-只支持一个基础 shader
-只支持 position/normal
-不做复杂 shader replacement
-不做多 pass 渲染
+只实现垂直视角
+不做水平视角换算
+不做窗口宽高比对 ResetCamera 的完整修正
+不做显式投影矩阵类
 ```
 
-## Stage 20: Render Backend Abstraction
+## Stage 20: Parallel Projection
 
 目录名：
 
 ```text
-stage20-render-backend-abstraction
+stage20-parallel-projection
 ```
 
 目标：
 
 ```text
-把通用渲染接口和 OpenGL 实现类分开
+加入最小版平行投影
 ```
 
 新增/强化核心类：
 
 ```text
-vtkMapper
-vtkPolyDataMapper
-vtkOpenGLPolyDataMapper
-vtkRenderWindow
-vtkOpenGLRenderWindow
+vtkCamera::SetParallelProjection()
+vtkCamera::GetParallelProjection()
+vtkCamera::SetParallelScale()
+vtkCamera::GetParallelScale()
 vtkWin32OpenGLRenderWindow
-vtkRenderer
-vtkOpenGLRenderer
 ```
 
 学习重点：
 
 ```text
-公共 API
-OpenGL 后端实现
-为什么 VTK 有 vtkOpenGL* 类
-为什么 mapper/renderer/renderwindow 要拆层
+透视投影和平行投影的区别
+ParallelScale 如何决定平行投影视口高度
+RenderWindow 如何在 gluPerspective 和 glOrtho 之间切换
+Camera 状态如何封装 OpenGL 投影模式
 ```
 
 简化：
 
 ```text
-只实现 OpenGL 后端
-不做 DirectX/Vulkan/Metal
-不做运行时多后端切换
+只支持固定 -Y 观察方向下的 scale 估算
+不做任意相机方向的精确 view plane 尺寸
+不做平行投影下的交互差异
+不做显式投影矩阵对象
 ```
 
 ## 推荐实现顺序
@@ -947,29 +948,38 @@ stage14-command-observer
 ```text
 stage15-picker
 stage16-bounding-box
-stage17-stl-reader
-stage18-vtk-legacy-reader
-stage19-modern-opengl-vbo
-stage20-render-backend-abstraction
+stage17-reset-camera
+stage18-clipping-range
+stage19-view-angle
+stage20-parallel-projection
 ```
 
-这 6 个阶段把 MiniVTK 从“能看懂的教学渲染器”推进到“能对照真实 VTK 架构”的版本。
+这 6 个阶段把拾取、bounds、相机自动摆放、裁剪范围、透视视角和平行投影串起来，让 MiniVTK 的相机和投影链路更接近真实 VTK 的使用方式。
 
-## 命名迁移建议
+## 后续延伸建议
 
-当前已经存在：
+如果继续做 21 到 40，建议把原来未实现的文件读写和现代 OpenGL 后端放到下一轮：
 
 ```text
-stage1-static-opengl
-stage2-interactor
+stage21-render-backend-abstraction
+stage22-opengl-state-cache
+stage23-opengl-buffer-object
+stage24-opengl-vertex-array-object
+stage25-shader-program
+stage26-modern-polydata-mapper
+stage27-shader-lighting
+stage28-gpu-resource-mtime
+stage29-camera-matrix
+stage30-render-pass-lite
+
+stage31-data-array
+stage32-point-data-cell-data
+stage33-scalar-color-mapping
+stage34-lookup-table
+stage35-polydata-reader
+stage36-stl-reader
+stage37-obj-reader-lite
+stage38-polydata-writer
+stage39-selection-highlight
+stage40-mini-viewer-framework
 ```
-
-后续如果要统一编号，建议迁移为：
-
-```text
-stage01-static-opengl
-stage02-interactor
-```
-
-但不建议现在立即重命名，除非准备同步更新构建脚本和文档链接。当前阶段可以继续保留现有目录名，从 stage03 开始使用两位编号。
-
