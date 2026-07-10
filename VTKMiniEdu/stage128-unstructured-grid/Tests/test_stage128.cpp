@@ -1,0 +1,587 @@
+#include "vtkHardwareSelector.h"
+#include "vtkDepthPeelingPass.h"
+#include "vtkGPUResourceManager.h"
+#include "vtkImageColorMapper.h"
+#include "vtkImageData.h"
+#include "vtkImageSliceMapper.h"
+#include "vtkMiniApplication.h"
+#include "vtkOpenGLFramebufferObject.h"
+#include "vtkOpenGLBackendSummary.h"
+#include "vtkOpenGLDebugViewer.h"
+#include "vtkOpenGLPolyDataMapper.h"
+#include "vtkOpenGLState.h"
+#include "vtkOpenGLVertexArrayObject.h"
+#include "vtkPolyData.h"
+#include "vtkRectilinearGrid.h"
+#include "vtkRenderPassCollection.h"
+#include "vtkRenderer.h"
+#include "vtkShaderCache.h"
+#include "vtkStructuredGrid.h"
+#include "vtkTextureObject.h"
+#include "vtkTranslucentPass.h"
+#include "vtkUnstructuredGrid.h"
+
+#include <iostream>
+#include <vector>
+
+static int Expect(bool condition, const char* message)
+{
+  if (!condition)
+  {
+    std::cerr << message << std::endl;
+    return 1;
+  }
+  return 0;
+}
+
+int main()
+{
+  int failed = 0;
+
+  vtkHardwareSelector selector;
+  failed |= Expect(!selector.IsAllocated(), "new selector should not be allocated");
+  failed |= Expect(selector.GetSelectedId() == 0, "new selector selected id should be zero");
+
+  failed |= Expect(selector.SetArea(0, 0, 4, 3), "valid selector area should be accepted");
+  failed |= Expect(selector.GetWidth() == 4, "selector width should be stored");
+  failed |= Expect(selector.GetHeight() == 3, "selector height should be stored");
+  failed |= Expect(selector.PrepareSelectionBuffer(), "selector should allocate offscreen selection target");
+  failed |= Expect(selector.IsAllocated(), "selector should report allocated target");
+
+  failed |= Expect(selector.RenderId(66051), "selector should render encoded id");
+  failed |= Expect(selector.SelectPixel(0, 0), "selector should select a valid pixel");
+  failed |= Expect(selector.GetSelectedId() == 66051, "selector should decode selected id");
+  failed |= Expect(selector.GetSelectedX() == 0, "selector should remember selected x");
+  failed |= Expect(selector.GetSelectedY() == 0, "selector should remember selected y");
+  failed |= Expect(selector.GetSelectionImage()->GetWidth() == 4, "selector should expose selection image");
+  failed |= Expect(selector.GetSelectionImage()->GetComponents() == 4, "selection image should be RGBA");
+
+  failed |= Expect(!selector.SelectPixel(-1, 0), "negative x should be rejected");
+  failed |= Expect(!selector.SelectPixel(4, 0), "x outside selection area should be rejected");
+  failed |= Expect(selector.GetSelectedId() == 0, "failed selection should clear selected id");
+
+  selector.ReleaseGraphicsResources();
+  failed |= Expect(!selector.IsAllocated(), "release should clear selector target");
+  failed |= Expect(selector.GetSelectionImage()->GetNumberOfBytes() == 0, "release should clear selection image");
+
+  vtkHardwareSelector invalid;
+  failed |= Expect(!invalid.SetArea(0, 0, 0, 3), "zero width selector area should be rejected");
+  failed |= Expect(!invalid.PrepareSelectionBuffer(), "selector without area should not allocate");
+  failed |= Expect(!invalid.RenderId(1), "unallocated selector should not render id");
+  failed |= Expect(!invalid.SelectPixel(0, 0), "unallocated selector should not select pixel");
+
+  const char* argv[] = {
+    "stage128_tests",
+    "--input", "viewer.poly",
+    "--debug"
+  };
+  vtkMiniApplication app;
+  failed |= Expect(app.ParseCommandLine(4, const_cast<char**>(argv)), "stage123 should retain command line parsing");
+  failed |= Expect(app.GetDebugEnabled(), "stage123 should retain debug flag");
+
+  vtkOpenGLState state;
+  failed |= Expect(!state.GetBlendEnabled(), "new OpenGL state should start with blend disabled");
+  failed |= Expect(state.GetBlendApplyCount() == 0, "new OpenGL state should not apply blend");
+  state.SetBlendEnabled(false);
+  failed |= Expect(state.GetBlendApplyCount() == 1, "first blend state write should be applied");
+  state.SetBlendEnabled(false);
+  failed |= Expect(state.GetBlendApplyCount() == 1, "same blend state should be cached");
+  state.SetBlendEnabled(true);
+  failed |= Expect(state.GetBlendEnabled(), "blend should be enabled");
+  failed |= Expect(state.GetBlendApplyCount() == 2, "blend enable should be applied once");
+  state.SetBlendEnabled(true);
+  failed |= Expect(state.GetBlendApplyCount() == 2, "repeated blend enable should be skipped");
+  state.SetBlendEnabled(false);
+  failed |= Expect(!state.GetBlendEnabled(), "blend should be disabled again");
+  failed |= Expect(state.GetBlendApplyCount() == 3, "blend disable should be applied once");
+
+  vtkActor opaqueActor;
+  vtkActor translucentActor;
+  vtkActor hiddenActor;
+  vtkActor edgeActor;
+  translucentActor.GetProperty()->SetOpacity(0.35);
+  hiddenActor.SetVisibility(false);
+  hiddenActor.GetProperty()->SetOpacity(0.2);
+  edgeActor.GetProperty()->SetOpacity(1.0);
+
+  vtkRenderer renderer;
+  renderer.AddActor(&opaqueActor);
+  renderer.AddActor(&translucentActor);
+  renderer.AddActor(&hiddenActor);
+  renderer.AddActor(&edgeActor);
+
+  vtkTranslucentPass pass;
+  renderer.SetRenderPass(&pass);
+  renderer.Render();
+
+  failed |= Expect(pass.GetRenderCount() == 1, "translucent pass should be invoked once");
+  failed |= Expect(pass.GetLastOpaqueCount() == 2, "opacity 1.0 actors should be opaque");
+  failed |= Expect(pass.GetLastTranslucentCount() == 1, "opacity below 1.0 actor should be translucent");
+  failed |= Expect(pass.GetLastSkippedCount() == 1, "hidden actors should be skipped");
+  failed |= Expect(pass.GetBlendApplyCount() == 3, "translucent pass should disable, enable, then restore blend");
+  failed |= Expect(!pass.GetLastBlendEnabled(), "translucent pass should restore blend to disabled");
+  failed |= Expect(pass.GetOpaqueActor(0) == &opaqueActor, "opaque actor should keep insertion order");
+  failed |= Expect(pass.GetOpaqueActor(1) == &edgeActor, "opacity 1.0 should stay opaque");
+  failed |= Expect(pass.GetTranslucentActor(0) == &translucentActor, "translucent actor should be recorded");
+  failed |= Expect(pass.GetTranslucentActor(1) == 0, "out of range translucent actor should return null");
+
+  vtkDepthPeelingPass peeling;
+  failed |= Expect(peeling.GetMaximumNumberOfPeels() == 4, "depth peeling should default to four peels");
+  failed |= Expect(!peeling.IsAllocated(), "new depth peeling pass should not be allocated");
+  failed |= Expect(!peeling.Allocate(0, 4), "invalid peel target width should be rejected");
+  peeling.SetMaximumNumberOfPeels(3);
+  failed |= Expect(peeling.GetMaximumNumberOfPeels() == 3, "maximum peels should be stored");
+  failed |= Expect(peeling.Allocate(5, 4), "depth peeling pass should allocate peel targets");
+  failed |= Expect(peeling.IsAllocated(), "depth peeling pass should report allocated targets");
+  failed |= Expect(peeling.GetWidth() == 5, "depth peeling width should be stored");
+  failed |= Expect(peeling.GetHeight() == 4, "depth peeling height should be stored");
+  failed |= Expect(peeling.GetNumberOfAllocatedPeels() == 3, "depth peeling should allocate one target per peel");
+  failed |= Expect(peeling.RenderPeels(&renderer), "depth peeling should render peel layers");
+  failed |= Expect(peeling.GetLastPeelCount() == 3, "depth peeling should record rendered peel count");
+  failed |= Expect(peeling.GetLastRendererActorCount() == renderer.GetNumberOfActors(), "depth peeling should remember renderer actor count");
+  failed |= Expect(peeling.GetDepthImage(0) != 0, "first peel should expose depth image");
+  failed |= Expect(peeling.GetDepthImage(0)->GetWidth() == 5, "depth image width should match target");
+  failed |= Expect(peeling.GetDepthImage(0)->GetComponents() == 1, "depth image should be single component");
+  failed |= Expect(peeling.GetDepthImage(2)->GetPixelComponent(0, 0, 0) < peeling.GetDepthImage(0)->GetPixelComponent(0, 0, 0), "later peels should store nearer teaching depth values");
+  failed |= Expect(peeling.GetDepthImage(3) == 0, "out of range peel image should return null");
+  peeling.ReleaseGraphicsResources();
+  failed |= Expect(!peeling.IsAllocated(), "release should clear depth peeling targets");
+  failed |= Expect(peeling.GetNumberOfAllocatedPeels() == 0, "release should clear peel target count");
+
+  vtkRenderPass opaquePass;
+  vtkTranslucentPass translucentPass;
+  vtkRenderPass overlayPass;
+  vtkRenderPassCollection categories;
+  failed |= Expect(categories.GetNumberOfPasses() == 0, "new pass collection should be empty");
+  failed |= Expect(categories.GetNumberOfPasses(vtkRenderPassCollection::OpaquePass) == 0, "new opaque category should be empty");
+  categories.AddPass(vtkRenderPassCollection::OpaquePass, &opaquePass);
+  categories.AddPass(vtkRenderPassCollection::TranslucentPass, &translucentPass);
+  categories.AddPass(vtkRenderPassCollection::OverlayPass, &overlayPass);
+  failed |= Expect(categories.GetNumberOfPasses() == 3, "pass collection should count all categories");
+  failed |= Expect(categories.GetNumberOfPasses(vtkRenderPassCollection::OpaquePass) == 1, "opaque category should contain one pass");
+  failed |= Expect(categories.GetNumberOfPasses(vtkRenderPassCollection::TranslucentPass) == 1, "translucent category should contain one pass");
+  failed |= Expect(categories.GetNumberOfPasses(vtkRenderPassCollection::OverlayPass) == 1, "overlay category should contain one pass");
+  failed |= Expect(categories.GetPass(vtkRenderPassCollection::OpaquePass, 0) == &opaquePass, "opaque pass should be retrievable");
+  failed |= Expect(categories.GetPass(vtkRenderPassCollection::TranslucentPass, 0) == &translucentPass, "translucent pass should be retrievable");
+  failed |= Expect(categories.GetPass(vtkRenderPassCollection::OverlayPass, 0) == &overlayPass, "overlay pass should be retrievable");
+  failed |= Expect(categories.GetPass(vtkRenderPassCollection::OverlayPass, 1) == 0, "out of range category pass should return null");
+  categories.RenderCategory(vtkRenderPassCollection::OpaquePass, &renderer);
+  categories.RenderCategory(vtkRenderPassCollection::OverlayPass, &renderer);
+  failed |= Expect(opaquePass.GetRenderCount() == 1, "opaque category render should invoke opaque pass");
+  failed |= Expect(overlayPass.GetRenderCount() == 1, "overlay category render should invoke overlay pass");
+  failed |= Expect(translucentPass.GetRenderCount() == 0, "unrendered category should not invoke translucent pass");
+  categories.Clear();
+  failed |= Expect(categories.GetNumberOfPasses() == 0, "clear should remove all categorized passes");
+
+  vtkShaderCache cache;
+  const char* vertexA = "void main(){ gl_Position = vec4(0.0); }";
+  const char* fragmentA = "void main(){ gl_FragColor = vec4(1.0); }";
+  const char* fragmentB = "void main(){ gl_FragColor = vec4(0.5); }";
+  failed |= Expect(cache.GetNumberOfPrograms() == 0, "new shader cache should be empty");
+  vtkShaderProgram* programA = cache.GetOrCreateProgram(vertexA, fragmentA);
+  failed |= Expect(programA != 0, "shader cache should create a program");
+  failed |= Expect(programA->GetLinked(), "cached shader program should be linked");
+  failed |= Expect(cache.GetNumberOfPrograms() == 1, "shader cache should store first program");
+  failed |= Expect(cache.GetMissCount() == 1, "first shader lookup should be a miss");
+  failed |= Expect(cache.GetHitCount() == 0, "first shader lookup should not be a hit");
+  vtkShaderProgram* programA2 = cache.GetOrCreateProgram(vertexA, fragmentA);
+  failed |= Expect(programA2 == programA, "same shader sources should reuse cached program");
+  failed |= Expect(cache.GetNumberOfPrograms() == 1, "shader cache should not duplicate same program");
+  failed |= Expect(cache.GetHitCount() == 1, "second identical shader lookup should be a hit");
+  vtkShaderProgram* programB = cache.GetOrCreateProgram(vertexA, fragmentB);
+  failed |= Expect(programB != 0, "different shader sources should create a program");
+  failed |= Expect(programB != programA, "different shader sources should not reuse first program");
+  failed |= Expect(cache.GetNumberOfPrograms() == 2, "shader cache should store distinct programs");
+  failed |= Expect(cache.GetMissCount() == 2, "different shader lookup should be a miss");
+  failed |= Expect(cache.GetProgramKey(vertexA, fragmentA) == cache.GetProgramKey(vertexA, fragmentA), "same shader sources should produce stable key");
+  failed |= Expect(cache.GetProgramKey(vertexA, fragmentA) != cache.GetProgramKey(vertexA, fragmentB), "different shader sources should produce different key");
+  cache.Clear();
+  failed |= Expect(cache.GetNumberOfPrograms() == 0, "clear should remove cached shader programs");
+
+  vtkOpenGLBufferObject lifecycleBuffer;
+  vtkOpenGLVertexArrayObject lifecycleVao;
+  vtkTextureObject* lifecycleTexture = vtkTextureObject::New();
+  vtkShaderCache lifecycleShaderCache;
+  vtkOpenGLFramebufferObject lifecycleFbo;
+  vtkTextureObject* fboColor = vtkTextureObject::New();
+  const double bufferValues[] = { 1.0, 2.0, 3.0 };
+  const unsigned char rgba[] = {
+    255, 0, 0, 255,
+    0, 255, 0, 255,
+    0, 0, 255, 255,
+    255, 255, 255, 255
+  };
+  lifecycleBuffer.Upload(bufferValues, 1, 3);
+  lifecycleVao.Bind();
+  lifecycleVao.AddAttributeArray("vertexMC", &lifecycleBuffer, 3);
+  lifecycleTexture->Create2DFromRGBA(2, 2, rgba);
+  lifecycleShaderCache.GetOrCreateProgram(vertexA, fragmentA);
+  fboColor->Create2DFromRGBA(2, 2, rgba);
+  lifecycleFbo.AttachColorTexture(fboColor);
+  lifecycleFbo.Bind();
+
+  vtkGPUResourceManager lifecycle;
+  lifecycle.RegisterBuffer("vertices", &lifecycleBuffer);
+  lifecycle.RegisterVertexArray("surface", &lifecycleVao);
+  lifecycle.RegisterTexture("diffuse", lifecycleTexture);
+  lifecycle.RegisterShaderCache("shaders", &lifecycleShaderCache);
+  lifecycle.RegisterFramebuffer("offscreen", &lifecycleFbo);
+  failed |= Expect(lifecycle.GetNumberOfTrackedResources() == 5, "resource manager should track all resource categories");
+  failed |= Expect(lifecycle.GetNumberOfTrackedBuffers() == 1, "resource manager should track buffers");
+  failed |= Expect(lifecycle.GetNumberOfTrackedVertexArrays() == 1, "resource manager should track vertex arrays");
+  failed |= Expect(lifecycle.GetNumberOfTrackedTextures() == 1, "resource manager should track textures");
+  failed |= Expect(lifecycle.GetNumberOfTrackedShaderCaches() == 1, "resource manager should track shader caches");
+  failed |= Expect(lifecycle.GetNumberOfTrackedFramebuffers() == 1, "resource manager should track framebuffers");
+  lifecycle.ReleaseAll();
+  failed |= Expect(lifecycleBuffer.GetNumberOfTuples() == 0, "release all should release buffers");
+  failed |= Expect(!lifecycleVao.GetIsBound(), "release all should release vertex arrays");
+  failed |= Expect(!lifecycleTexture->IsCreated(), "release all should release textures");
+  failed |= Expect(lifecycleShaderCache.GetNumberOfPrograms() == 0, "release all should clear shader caches");
+  failed |= Expect(!lifecycleFbo.IsCreated(), "release all should release framebuffers");
+  failed |= Expect(lifecycle.GetReleaseCount() == 1, "release all should increment release count");
+  lifecycleTexture->UnRegister();
+  fboColor->UnRegister();
+
+  vtkPolyData meshA;
+  const int a0 = meshA.AddPoint(0.0, 0.0, 0.0);
+  const int a1 = meshA.AddPoint(1.0, 0.0, 0.0);
+  const int a2 = meshA.AddPoint(0.0, 1.0, 0.0);
+  meshA.AddTriangle(a0, a1, a2);
+
+  vtkPolyData meshB;
+  const int b0 = meshB.AddPoint(0.0, 0.0, 0.0);
+  const int b1 = meshB.AddPoint(2.0, 0.0, 0.0);
+  const int b2 = meshB.AddPoint(0.0, 2.0, 0.0);
+  meshB.AddTriangle(b0, b1, b2);
+
+  vtkOpenGLPolyDataMapper releaseMapper;
+  releaseMapper.SetInputData(&meshA);
+  releaseMapper.BuildBufferObjects();
+  releaseMapper.BindVertexArray();
+  failed |= Expect(releaseMapper.GetVertexBuffer()->GetNumberOfTuples() == 3, "mapper should build vertex buffer before release");
+  failed |= Expect(releaseMapper.GetVertexArrayObject()->GetIsBound(), "mapper should bind VAO before release");
+  failed |= Expect(releaseMapper.GetNumberOfMappedVertexIds() == 3, "mapper should track mapped ids before release");
+  failed |= Expect(releaseMapper.GetBufferBuildTime() != 0, "mapper should store buffer build time before release");
+  releaseMapper.ReleaseGraphicsResources();
+  failed |= Expect(releaseMapper.GetResourceReleaseCount() == 1, "mapper release should increment release count");
+  failed |= Expect(releaseMapper.GetVertexBuffer()->GetNumberOfTuples() == 0, "mapper release should clear vertex buffer");
+  failed |= Expect(releaseMapper.GetNormalBuffer()->GetNumberOfTuples() == 0, "mapper release should clear normal buffer");
+  failed |= Expect(!releaseMapper.GetVertexArrayObject()->GetIsBound(), "mapper release should unbind VAO");
+  failed |= Expect(releaseMapper.GetNumberOfMappedVertexIds() == 0, "mapper release should clear mapped ids");
+  failed |= Expect(releaseMapper.GetBufferBuildTime() == 0, "mapper release should clear buffer build time");
+
+  releaseMapper.SetInputData(&meshA);
+  releaseMapper.BuildBufferObjects();
+  failed |= Expect(releaseMapper.GetVertexBuffer()->GetNumberOfTuples() == 3, "mapper should rebuild resources after release");
+  releaseMapper.SetInputData(&meshB);
+  failed |= Expect(releaseMapper.GetResourceReleaseCount() == 2, "changing mapper input should release old resources");
+  failed |= Expect(releaseMapper.GetVertexBuffer()->GetNumberOfTuples() == 0, "input change should clear old vertex buffer");
+  releaseMapper.BuildBufferObjects();
+  failed |= Expect(releaseMapper.GetVertexBuffer()->GetValue(3) == 2.0, "mapper should rebuild buffer from new input");
+
+  vtkOpenGLBackendSummary summary;
+  failed |= Expect(summary.GetNumberOfObjects() >= 9, "OpenGL backend summary should list core backend objects");
+  failed |= Expect(summary.HasObject("vtkOpenGLPolyDataMapper"), "summary should include OpenGL polydata mapper");
+  failed |= Expect(summary.HasObject("vtkOpenGLBufferObject"), "summary should include buffer object");
+  failed |= Expect(summary.HasObject("vtkOpenGLVertexArrayObject"), "summary should include vertex array object");
+  failed |= Expect(summary.HasObject("vtkShaderProgram"), "summary should include shader program");
+  failed |= Expect(summary.HasObject("vtkShaderCache"), "summary should include shader cache");
+  failed |= Expect(summary.HasObject("vtkTextureObject"), "summary should include texture object");
+  failed |= Expect(summary.HasObject("vtkOpenGLFramebufferObject"), "summary should include framebuffer object");
+  failed |= Expect(summary.HasObject("vtkGPUResourceManager"), "summary should include GPU resource manager");
+  failed |= Expect(summary.GetNumberOfRelations() >= 8, "OpenGL backend summary should list object relations");
+  failed |= Expect(summary.HasRelation("vtkOpenGLPolyDataMapper", "vtkOpenGLBufferObject"), "summary should describe mapper to buffer relation");
+  failed |= Expect(summary.HasRelation("vtkOpenGLPolyDataMapper", "vtkShaderProgram"), "summary should describe mapper to shader relation");
+  failed |= Expect(summary.HasRelation("vtkOffscreenRenderTarget", "vtkOpenGLFramebufferObject"), "summary should describe offscreen target to FBO relation");
+  failed |= Expect(summary.BuildText().find("OpenGL 后端") != std::string::npos, "summary text should be Chinese");
+  failed |= Expect(summary.BuildText().find("vtkOpenGLPolyDataMapper -> vtkOpenGLBufferObject") != std::string::npos, "summary text should include relation lines");
+
+  vtkOpenGLDebugViewer debugViewer;
+  vtkOpenGLPolyDataMapper debugMapper;
+  debugMapper.SetInputData(&meshB);
+  debugMapper.BuildBufferObjects();
+  debugMapper.BindVertexArray();
+  vtkRenderPass debugOpaquePass;
+  vtkTranslucentPass debugTranslucentPass;
+  vtkRenderPassCollection debugPasses;
+  debugPasses.AddPass(vtkRenderPassCollection::OpaquePass, &debugOpaquePass);
+  debugPasses.AddPass(vtkRenderPassCollection::TranslucentPass, &debugTranslucentPass);
+  vtkTextureObject* debugTexture = vtkTextureObject::New();
+  debugTexture->Create2DFromRGBA(2, 2, rgba);
+  vtkGPUResourceManager debugResources;
+  debugResources.RegisterBuffer("vertices", debugMapper.GetVertexBuffer());
+  debugResources.RegisterVertexArray("surface", debugMapper.GetVertexArrayObject());
+  debugResources.RegisterTexture("debugTexture", debugTexture);
+  debugResources.RegisterShaderCache("debugShaders", &cache);
+  std::string debugText = debugViewer.BuildFrameReport(&debugMapper, &debugPasses, &debugResources);
+  failed |= Expect(debugViewer.GetReportCount() == 1, "debug viewer should count generated reports");
+  failed |= Expect(debugText.find("OpenGL 调试视图") != std::string::npos, "debug report should have Chinese title");
+  failed |= Expect(debugText.find("Shader: linked") != std::string::npos, "debug report should include shader state");
+  failed |= Expect(debugText.find("VertexBuffer tuples=3") != std::string::npos, "debug report should include vertex buffer tuples");
+  failed |= Expect(debugText.find("VAO bound=true") != std::string::npos, "debug report should include VAO state");
+  failed |= Expect(debugText.find("Texture: present=false") != std::string::npos, "debug report should include mapper texture state");
+  failed |= Expect(debugText.find("Passes: total=2") != std::string::npos, "debug report should include pass count");
+  failed |= Expect(debugText.find("Resources: total=4") != std::string::npos, "debug report should include resource count");
+  failed |= Expect(debugViewer.GetLastReport().find("OpenGL 调试视图") != std::string::npos, "debug viewer should keep last report");
+  debugTexture->UnRegister();
+
+  vtkImageData image;
+  failed |= Expect(image.IsA("vtkImageData"), "image data should report vtkImageData type");
+  failed |= Expect(image.IsA("vtkDataSet"), "image data should derive from vtkDataSet");
+  failed |= Expect(image.GetDataObjectType() == VTK_IMAGE_DATA, "image data should report image data object type");
+  failed |= Expect(image.GetNumberOfPoints() == 0, "empty image should have no points");
+  failed |= Expect(image.GetNumberOfCells() == 0, "empty image should have no cells");
+  failed |= Expect(!image.AllocateScalars(0, 3, 2), "invalid image dimensions should be rejected");
+  image.SetDimensions(4, 3, 2);
+  failed |= Expect(image.GetDimension(0) == 4, "image x dimension should be stored");
+  failed |= Expect(image.GetDimension(1) == 3, "image y dimension should be stored");
+  failed |= Expect(image.GetDimension(2) == 2, "image z dimension should be stored");
+  failed |= Expect(image.GetNumberOfPoints() == 24, "image point count should be dimensions product");
+  failed |= Expect(image.GetNumberOfCells() == 6, "image cell count should be structured cell product");
+  failed |= Expect(image.AllocateScalars(), "image should allocate scalar storage from dimensions");
+  failed |= Expect(image.GetNumberOfScalarValues() == 24, "image scalar value count should match point count");
+  image.SetScalarValue(2, 1, 1, 42.5);
+  failed |= Expect(image.GetScalarValue(2, 1, 1) == 42.5, "image should store scalar value by ijk");
+  failed |= Expect(image.GetScalarValue(-1, 0, 0) == 0.0, "out of range scalar read should return zero");
+  failed |= Expect(!image.SetScalarValue(4, 0, 0, 1.0), "out of range scalar write should be rejected");
+  image.SetDimensions(2, 2, 1);
+  failed |= Expect(image.GetNumberOfScalarValues() == 0, "changing dimensions should clear stale scalars");
+  failed |= Expect(image.GetNumberOfCells() == 1, "single-slice image should have xy cells");
+
+  vtkImageData geometry;
+  geometry.SetDimensions(3, 2, 2);
+  geometry.SetOrigin(10.0, 20.0, 30.0);
+  geometry.SetSpacing(0.5, 2.0, 3.0);
+  failed |= Expect(geometry.GetOrigin().x == 10.0, "image origin x should be stored");
+  failed |= Expect(geometry.GetOrigin().y == 20.0, "image origin y should be stored");
+  failed |= Expect(geometry.GetOrigin().z == 30.0, "image origin z should be stored");
+  failed |= Expect(geometry.GetSpacing().x == 0.5, "image spacing x should be stored");
+  failed |= Expect(geometry.GetSpacing().y == 2.0, "image spacing y should be stored");
+  failed |= Expect(geometry.GetSpacing().z == 3.0, "image spacing z should be stored");
+  const vtkVec3 point = geometry.GetPoint(2, 1, 1);
+  failed |= Expect(point.x == 11.0, "image point x should use origin plus i spacing");
+  failed |= Expect(point.y == 22.0, "image point y should use origin plus j spacing");
+  failed |= Expect(point.z == 33.0, "image point z should use origin plus k spacing");
+  const vtkBoundingBox bounds = geometry.GetBounds();
+  failed |= Expect(bounds.IsValid(), "image bounds should be valid for non-empty image");
+  failed |= Expect(bounds.GetMin().x == 10.0, "image bounds min x should equal origin");
+  failed |= Expect(bounds.GetMin().y == 20.0, "image bounds min y should equal origin");
+  failed |= Expect(bounds.GetMin().z == 30.0, "image bounds min z should equal origin");
+  failed |= Expect(bounds.GetMax().x == 11.0, "image bounds max x should use last i point");
+  failed |= Expect(bounds.GetMax().y == 22.0, "image bounds max y should use last j point");
+  failed |= Expect(bounds.GetMax().z == 33.0, "image bounds max z should use last k point");
+  geometry.SetSpacing(-1.0, 0.0, 2.0);
+  failed |= Expect(geometry.GetSpacing().x == 1.0, "invalid spacing x should fall back to one");
+  failed |= Expect(geometry.GetSpacing().y == 1.0, "invalid spacing y should fall back to one");
+  failed |= Expect(geometry.GetSpacing().z == 2.0, "valid spacing z should be kept");
+
+  vtkImageData sliceImage;
+  sliceImage.SetDimensions(4, 3, 2);
+  sliceImage.SetOrigin(1.0, 2.0, 3.0);
+  sliceImage.SetSpacing(0.5, 2.0, 10.0);
+  sliceImage.AllocateScalars();
+  for (int k = 0; k < sliceImage.GetDimension(2); ++k)
+  {
+    for (int j = 0; j < sliceImage.GetDimension(1); ++j)
+    {
+      for (int i = 0; i < sliceImage.GetDimension(0); ++i)
+      {
+        sliceImage.SetScalarValue(i, j, k, static_cast<double>(100 * k + 10 * j + i));
+      }
+    }
+  }
+
+  vtkImageSliceMapper sliceMapper;
+  failed |= Expect(!sliceMapper.UpdateSlice(), "slice mapper without input should fail");
+  sliceMapper.SetInputData(&sliceImage);
+  sliceMapper.SetSliceIndex(1);
+  failed |= Expect(sliceMapper.UpdateSlice(), "slice mapper should update valid slice");
+  failed |= Expect(sliceMapper.GetSliceIndex() == 1, "slice index should be stored");
+  failed |= Expect(sliceMapper.GetNumberOfSlicePoints() == 4, "slice mapper should expose four corner points");
+  failed |= Expect(sliceMapper.GetSlicePoint(0).x == 1.0, "slice first point x should match image origin");
+  failed |= Expect(sliceMapper.GetSlicePoint(0).y == 2.0, "slice first point y should match image origin");
+  failed |= Expect(sliceMapper.GetSlicePoint(0).z == 13.0, "slice first point z should match selected k");
+  failed |= Expect(sliceMapper.GetSlicePoint(2).x == 2.5, "slice opposite point x should use last i");
+  failed |= Expect(sliceMapper.GetSlicePoint(2).y == 6.0, "slice opposite point y should use last j");
+  failed |= Expect(sliceMapper.GetSlicePoint(2).z == 13.0, "slice opposite point z should stay on same k");
+  failed |= Expect(sliceMapper.GetScalarMinimum() == 100.0, "slice scalar minimum should scan selected slice");
+  failed |= Expect(sliceMapper.GetScalarMaximum() == 123.0, "slice scalar maximum should scan selected slice");
+  failed |= Expect(sliceMapper.GetSliceBounds().IsValid(), "slice bounds should be valid");
+  failed |= Expect(sliceMapper.GetSliceBounds().GetMax().x == 2.5, "slice bounds max x should match slice corner");
+  sliceMapper.SetSliceIndex(2);
+  failed |= Expect(!sliceMapper.UpdateSlice(), "out of range slice index should fail");
+
+  vtkImageColorMapper colorMapper;
+  failed |= Expect(!colorMapper.UpdateColors(), "color mapper without input should fail");
+  colorMapper.SetInputData(&sliceImage);
+  colorMapper.SetSliceIndex(1);
+  failed |= Expect(colorMapper.UpdateColors(), "color mapper should map valid image slice");
+  failed |= Expect(colorMapper.GetWidth() == 4, "color mapper width should match image x dimension");
+  failed |= Expect(colorMapper.GetHeight() == 3, "color mapper height should match image y dimension");
+  failed |= Expect(colorMapper.GetNumberOfPixels() == 12, "color mapper should expose one RGBA pixel per slice point");
+  failed |= Expect(colorMapper.GetScalarMinimum() == 100.0, "color mapper should keep slice scalar minimum");
+  failed |= Expect(colorMapper.GetScalarMaximum() == 123.0, "color mapper should keep slice scalar maximum");
+  failed |= Expect(colorMapper.GetPixelComponent(0, 0, 0) == 0, "minimum scalar should map to black red");
+  failed |= Expect(colorMapper.GetPixelComponent(0, 0, 1) == 0, "minimum scalar should map to black green");
+  failed |= Expect(colorMapper.GetPixelComponent(0, 0, 2) == 0, "minimum scalar should map to black blue");
+  failed |= Expect(colorMapper.GetPixelComponent(0, 0, 3) == 255, "mapped pixels should be opaque");
+  failed |= Expect(colorMapper.GetPixelComponent(3, 2, 0) == 255, "maximum scalar should map to white red");
+  failed |= Expect(colorMapper.GetPixelComponent(3, 2, 1) == 255, "maximum scalar should map to white green");
+  failed |= Expect(colorMapper.GetPixelComponent(3, 2, 2) == 255, "maximum scalar should map to white blue");
+  failed |= Expect(colorMapper.GetPixelComponent(4, 0, 0) == 0, "out of range pixel read should return zero");
+  colorMapper.SetColorWindowLevel(20.0, 105.0);
+  failed |= Expect(colorMapper.UpdateColors(), "window level color mapping should update");
+  failed |= Expect(colorMapper.GetPixelComponent(0, 0, 0) == 64, "window level should remap low scalar");
+  colorMapper.SetSliceIndex(2);
+  failed |= Expect(!colorMapper.UpdateColors(), "color mapper should reject out of range slice");
+
+  vtkStructuredGrid structured;
+  failed |= Expect(structured.IsA("vtkStructuredGrid"), "structured grid should report vtkStructuredGrid type");
+  failed |= Expect(structured.IsA("vtkDataSet"), "structured grid should derive from vtkDataSet");
+  failed |= Expect(structured.GetDataObjectType() == VTK_STRUCTURED_GRID, "structured grid should report structured grid object type");
+  failed |= Expect(structured.GetNumberOfPoints() == 0, "empty structured grid should have no points");
+  failed |= Expect(!structured.AllocatePoints(0, 2, 1), "invalid structured grid dimensions should be rejected");
+  failed |= Expect(structured.AllocatePoints(3, 2, 2), "structured grid should allocate explicit points");
+  failed |= Expect(structured.GetDimension(0) == 3, "structured grid x dimension should be stored");
+  failed |= Expect(structured.GetDimension(1) == 2, "structured grid y dimension should be stored");
+  failed |= Expect(structured.GetDimension(2) == 2, "structured grid z dimension should be stored");
+  failed |= Expect(structured.GetNumberOfPoints() == 12, "structured grid point count should be dimensions product");
+  failed |= Expect(structured.GetNumberOfCells() == 2, "structured grid cell count should use structured topology");
+  failed |= Expect(structured.ComputePointId(2, 1, 1) == 11, "structured grid point id should use x-fastest ordering");
+  failed |= Expect(structured.ComputePointId(3, 0, 0) == -1, "out of range structured point id should fail");
+  failed |= Expect(structured.SetPoint(2, 1, 1, 10.0, 20.0, 30.0), "structured grid should store explicit point coordinate");
+  failed |= Expect(structured.GetPoint(2, 1, 1).x == 10.0, "structured grid point x should be explicit");
+  failed |= Expect(structured.GetPoint(2, 1, 1).y == 20.0, "structured grid point y should be explicit");
+  failed |= Expect(structured.GetPoint(2, 1, 1).z == 30.0, "structured grid point z should be explicit");
+  failed |= Expect(!structured.SetPoint(3, 0, 0, 1.0, 1.0, 1.0), "out of range structured point write should fail");
+  failed |= Expect(structured.GetPoint(3, 0, 0).x == 0.0, "out of range structured point read should return zero");
+
+  for (int k = 0; k < structured.GetDimension(2); ++k)
+  {
+    for (int j = 0; j < structured.GetDimension(1); ++j)
+    {
+      for (int i = 0; i < structured.GetDimension(0); ++i)
+      {
+        structured.SetPoint(i, j, k,
+          static_cast<double>(i),
+          static_cast<double>(j * 10),
+          static_cast<double>(k * 100));
+      }
+    }
+  }
+  const vtkBoundingBox structuredBounds = structured.GetBounds();
+  failed |= Expect(structuredBounds.IsValid(), "structured grid bounds should be valid after points are allocated");
+  failed |= Expect(structuredBounds.GetMin().x == 0.0, "structured grid bounds min x should scan explicit points");
+  failed |= Expect(structuredBounds.GetMax().x == 2.0, "structured grid bounds max x should scan explicit points");
+  failed |= Expect(structuredBounds.GetMax().y == 10.0, "structured grid bounds max y should scan explicit points");
+  failed |= Expect(structuredBounds.GetMax().z == 100.0, "structured grid bounds max z should scan explicit points");
+
+  vtkStructuredGrid cellGrid;
+  cellGrid.AllocatePoints(3, 3, 2);
+  failed |= Expect(cellGrid.GetNumberOfCells() == 4, "3x3x2 structured grid should contain four hexahedron cells");
+  failed |= Expect(cellGrid.ComputeCellId(0, 0, 0) == 0, "first structured cell id should be zero");
+  failed |= Expect(cellGrid.ComputeCellId(1, 0, 0) == 1, "cell id should advance fastest in x");
+  failed |= Expect(cellGrid.ComputeCellId(0, 1, 0) == 2, "cell id should advance to next row after x cells");
+  failed |= Expect(cellGrid.ComputeCellId(1, 1, 0) == 3, "last structured cell id should be three");
+  failed |= Expect(cellGrid.ComputeCellId(2, 0, 0) == -1, "out of range cell i should fail");
+  failed |= Expect(cellGrid.ComputeCellId(0, 0, 1) == -1, "out of range cell k should fail");
+
+  failed |= Expect(cellGrid.GetCellPointId(0, 0) == cellGrid.ComputePointId(0, 0, 0), "cell corner 0 should be lower left front");
+  failed |= Expect(cellGrid.GetCellPointId(0, 1) == cellGrid.ComputePointId(1, 0, 0), "cell corner 1 should advance in x");
+  failed |= Expect(cellGrid.GetCellPointId(0, 2) == cellGrid.ComputePointId(1, 1, 0), "cell corner 2 should advance in x and y");
+  failed |= Expect(cellGrid.GetCellPointId(0, 3) == cellGrid.ComputePointId(0, 1, 0), "cell corner 3 should close lower face");
+  failed |= Expect(cellGrid.GetCellPointId(0, 4) == cellGrid.ComputePointId(0, 0, 1), "cell corner 4 should be upper left front");
+  failed |= Expect(cellGrid.GetCellPointId(0, 7) == cellGrid.ComputePointId(0, 1, 1), "cell corner 7 should close upper face");
+  failed |= Expect(cellGrid.GetCellPointId(4, 0) == -1, "out of range cell id should fail");
+  failed |= Expect(cellGrid.GetCellPointId(0, 8) == -1, "out of range corner id should fail");
+
+  std::vector<int> cornerCells = cellGrid.GetPointCellIds(cellGrid.ComputePointId(0, 0, 0));
+  failed |= Expect(static_cast<int>(cornerCells.size()) == 1, "corner point should touch one structured cell");
+  failed |= Expect(cornerCells[0] == 0, "corner point should touch first cell");
+  std::vector<int> centerCells = cellGrid.GetPointCellIds(cellGrid.ComputePointId(1, 1, 0));
+  failed |= Expect(static_cast<int>(centerCells.size()) == 4, "interior face point should touch four structured cells");
+  failed |= Expect(centerCells[0] == 0, "point cell ids should include lower left cell");
+  failed |= Expect(centerCells[3] == 3, "point cell ids should include upper right cell");
+  std::vector<int> invalidCells = cellGrid.GetPointCellIds(-1);
+  failed |= Expect(invalidCells.empty(), "invalid point id should return no touching cells");
+
+  vtkRectilinearGrid rect;
+  failed |= Expect(rect.IsA("vtkRectilinearGrid"), "rectilinear grid should report vtkRectilinearGrid type");
+  failed |= Expect(rect.IsA("vtkDataSet"), "rectilinear grid should derive from vtkDataSet");
+  failed |= Expect(rect.GetDataObjectType() == VTK_RECTILINEAR_GRID, "rectilinear grid should report rectilinear grid object type");
+  failed |= Expect(!rect.AllocateCoordinates(0, 2, 1), "invalid rectilinear dimensions should be rejected");
+  failed |= Expect(rect.AllocateCoordinates(3, 2, 2), "rectilinear grid should allocate coordinate arrays");
+  failed |= Expect(rect.GetDimension(0) == 3, "rectilinear x dimension should be stored");
+  failed |= Expect(rect.GetDimension(1) == 2, "rectilinear y dimension should be stored");
+  failed |= Expect(rect.GetDimension(2) == 2, "rectilinear z dimension should be stored");
+  failed |= Expect(rect.GetNumberOfPoints() == 12, "rectilinear point count should be dimensions product");
+  failed |= Expect(rect.GetNumberOfCells() == 2, "rectilinear cell count should use structured topology");
+  failed |= Expect(rect.SetXCoordinate(0, -1.0), "x coordinate should be writable");
+  failed |= Expect(rect.SetXCoordinate(1, 0.5), "x coordinate should store nonuniform spacing");
+  failed |= Expect(rect.SetXCoordinate(2, 3.0), "x coordinate should store last value");
+  failed |= Expect(rect.SetYCoordinate(0, 10.0), "y coordinate should be writable");
+  failed |= Expect(rect.SetYCoordinate(1, 15.0), "y coordinate should store last value");
+  failed |= Expect(rect.SetZCoordinate(0, 100.0), "z coordinate should be writable");
+  failed |= Expect(rect.SetZCoordinate(1, 130.0), "z coordinate should store last value");
+  failed |= Expect(!rect.SetXCoordinate(3, 4.0), "out of range x coordinate write should fail");
+  failed |= Expect(rect.GetXCoordinate(2) == 3.0, "x coordinate should be readable");
+  failed |= Expect(rect.GetYCoordinate(1) == 15.0, "y coordinate should be readable");
+  failed |= Expect(rect.GetZCoordinate(1) == 130.0, "z coordinate should be readable");
+  failed |= Expect(rect.GetXCoordinate(3) == 0.0, "out of range coordinate read should return zero");
+  failed |= Expect(rect.ComputePointId(2, 1, 1) == 11, "rectilinear point id should use x-fastest ordering");
+  failed |= Expect(rect.ComputeCellId(1, 0, 0) == 1, "rectilinear cell id should use x-fastest ordering");
+  const vtkVec3 rectPoint = rect.GetPoint(2, 1, 1);
+  failed |= Expect(rectPoint.x == 3.0, "rectilinear point x should come from x coordinate array");
+  failed |= Expect(rectPoint.y == 15.0, "rectilinear point y should come from y coordinate array");
+  failed |= Expect(rectPoint.z == 130.0, "rectilinear point z should come from z coordinate array");
+  failed |= Expect(rect.GetPoint(3, 0, 0).x == 0.0, "out of range rectilinear point should return zero");
+  const vtkBoundingBox rectBounds = rect.GetBounds();
+  failed |= Expect(rectBounds.IsValid(), "rectilinear bounds should be valid after coordinates are allocated");
+  failed |= Expect(rectBounds.GetMin().x == -1.0, "rectilinear bounds min x should use coordinate array");
+  failed |= Expect(rectBounds.GetMin().y == 10.0, "rectilinear bounds min y should use coordinate array");
+  failed |= Expect(rectBounds.GetMin().z == 100.0, "rectilinear bounds min z should use coordinate array");
+  failed |= Expect(rectBounds.GetMax().x == 3.0, "rectilinear bounds max x should use coordinate array");
+  failed |= Expect(rectBounds.GetMax().y == 15.0, "rectilinear bounds max y should use coordinate array");
+  failed |= Expect(rectBounds.GetMax().z == 130.0, "rectilinear bounds max z should use coordinate array");
+
+  vtkUnstructuredGrid unstructured;
+  failed |= Expect(unstructured.IsA("vtkUnstructuredGrid"), "unstructured grid should report vtkUnstructuredGrid type");
+  failed |= Expect(unstructured.IsA("vtkDataSet"), "unstructured grid should derive from vtkDataSet");
+  failed |= Expect(unstructured.GetDataObjectType() == VTK_UNSTRUCTURED_GRID, "unstructured grid should report unstructured grid object type");
+  failed |= Expect(unstructured.GetNumberOfPoints() == 0, "new unstructured grid should have no points");
+  failed |= Expect(unstructured.GetNumberOfCells() == 0, "new unstructured grid should have no cells");
+  const int u0 = unstructured.AddPoint(0.0, 0.0, 0.0);
+  const int u1 = unstructured.AddPoint(1.0, 0.0, 0.0);
+  const int u2 = unstructured.AddPoint(0.0, 1.0, 0.0);
+  const int u3 = unstructured.AddPoint(0.0, 0.0, 1.0);
+  failed |= Expect(u0 == 0, "first unstructured point id should be zero");
+  failed |= Expect(u3 == 3, "unstructured point ids should append");
+  failed |= Expect(unstructured.GetNumberOfPoints() == 4, "unstructured point count should update");
+  failed |= Expect(unstructured.GetPoint(3).z == 1.0, "unstructured point coordinate should be readable");
+  failed |= Expect(unstructured.GetPoint(4).x == 0.0, "out of range unstructured point should return zero");
+
+  const int triangleIds[] = { u0, u1, u2 };
+  const int tetraIds[] = { u0, u1, u2, u3 };
+  failed |= Expect(unstructured.InsertNextCell(VTK_TRIANGLE, 3, triangleIds) == 0, "unstructured grid should insert triangle cell");
+  failed |= Expect(unstructured.InsertNextCell(VTK_TETRA, 4, tetraIds) == 1, "unstructured grid should insert tetra cell");
+  failed |= Expect(unstructured.GetNumberOfCells() == 2, "unstructured cell count should update");
+  failed |= Expect(unstructured.GetCellType(0) == VTK_TRIANGLE, "first unstructured cell type should be triangle");
+  failed |= Expect(unstructured.GetCellType(1) == VTK_TETRA, "second unstructured cell type should be tetra");
+  failed |= Expect(unstructured.GetNumberOfCellPoints(0) == 3, "triangle cell should have three point ids");
+  failed |= Expect(unstructured.GetNumberOfCellPoints(1) == 4, "tetra cell should have four point ids");
+  failed |= Expect(unstructured.GetCellPointId(1, 3) == u3, "tetra cell should expose fourth point id");
+  failed |= Expect(unstructured.GetCellPointId(2, 0) == -1, "out of range cell id should fail");
+  failed |= Expect(unstructured.GetCellPointId(0, 3) == -1, "out of range local point id should fail");
+  const int invalidIds[] = { u0, 99, u2 };
+  failed |= Expect(unstructured.InsertNextCell(VTK_TRIANGLE, 3, invalidIds) == -1, "cell with invalid point id should be rejected");
+  failed |= Expect(unstructured.InsertNextCell(VTK_TRIANGLE, 0, triangleIds) == -1, "cell with no points should be rejected");
+
+  const vtkBoundingBox unstructuredBounds = unstructured.GetBounds();
+  failed |= Expect(unstructuredBounds.IsValid(), "unstructured bounds should be valid after points are added");
+  failed |= Expect(unstructuredBounds.GetMin().x == 0.0, "unstructured bounds min x should scan points");
+  failed |= Expect(unstructuredBounds.GetMax().x == 1.0, "unstructured bounds max x should scan points");
+  failed |= Expect(unstructuredBounds.GetMax().y == 1.0, "unstructured bounds max y should scan points");
+  failed |= Expect(unstructuredBounds.GetMax().z == 1.0, "unstructured bounds max z should scan points");
+
+  return failed;
+}
