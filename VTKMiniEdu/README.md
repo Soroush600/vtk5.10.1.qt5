@@ -59,6 +59,7 @@
 - `stage43-depth-buffer-selection`：在 `vtkRenderState` 中加入 depth buffer、depth test 和 depth peeling 策略选择。
 - `stage44-coordinate-system`：加入 `vtkCoordinate` 和坐标系统枚举，显式区分 world、display、normalized display 等空间。
 - `stage45-world-display-conversion`：让 `vtkCoordinate` 使用 camera composite matrix 完成 world 到 display 的投影。
+- `stage46-camera-pick-ray`：让 `vtkCamera` 根据 display 坐标生成世界空间拾取射线。
 
 ## 阅读建议
 
