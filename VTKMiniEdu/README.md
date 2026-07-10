@@ -108,6 +108,7 @@
 - `stage92-camera-bookmark`：加入 `vtkCameraBookmark`，保存和恢复相机位置、焦点、view up、投影参数和裁剪范围。
 - `stage93-render-window-size-dpi`：让 render window 显式区分逻辑窗口尺寸、framebuffer 像素尺寸和像素比例，并用 framebuffer 像素计算 renderer viewport。
 - `stage94-render-timer`：加入轻量 `vtkRenderTimer`，记录整帧 render、pipeline update 和 mapper buffer upload 的最近耗时与计数。
+- `stage95-pipeline-graph-dump`：加入 `vtkPipelineGraphDumper`，从指定算法向上游遍历 input connection，并导出节点、端口和边的文本图。
 
 ## 阅读建议
 
