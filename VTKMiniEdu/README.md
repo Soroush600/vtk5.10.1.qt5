@@ -144,6 +144,7 @@
 - `stage128-unstructured-grid`：加入轻量 `vtkUnstructuredGrid`，用显式点数组和显式 cell 类型/point id 列表表达非结构网格骨架。
 - `stage129-tetra-cell`：加入轻量 `vtkTetra`，提供四面体点访问、bounds、中心点和体积计算。
 - `stage130-hexahedron-cell`：加入轻量 `vtkHexahedron`，提供六面体 8 点访问、bounds、中心点和轴对齐体积计算。
+- `stage131-generic-cell`：加入轻量 `vtkGenericCell`，用统一接口拷贝并访问 tetra/hexahedron 的 cell 类型、点、bounds 和中心点。
 
 ## 1-100 总览
 
