@@ -180,6 +180,7 @@
 - `stage164-selection-node`：加入 `vtkSelectionNode`，用 field type、content type 和 id 列表表达 actor、cell 或 point 选择。
 - `stage165-selection-object`：加入 `vtkSelection`，用节点集合保存一次选择操作中的多个 `vtkSelectionNode`。
 - `stage166-highlight-mapper`：让 `vtkPolyDataMapper` 接收 `vtkSelection`，保存 cell/point 级高亮 id 列表并支持查询。
+- `stage167-rubber-band-interactor-style`：加入 `vtkInteractorStyleRubberBandPick`，把鼠标拖拽转换为 `vtkAreaPicker` 框选区域。
 
 ## 1-100 总览
 
