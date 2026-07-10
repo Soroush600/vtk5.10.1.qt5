@@ -128,7 +128,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 这一段把 `Update()` 链式执行推进到更接近 VTK demand-driven pipeline 的模型。
 
 - `stage141-information-key`：加入 `vtkInformationKey`，让 `vtkInformation` 支持以 `location::name` key 对象读写 integer、string 和 extent。
-- `stage142-information-key-types`：加入整数、浮点向量和字符串 key 类型。
+- `stage142-information-key-types`：加入 integer、string、double-vector 三种 typed information key，并让 key 自己封装 `Set/Get`。
 - `stage143-executive-request-pipeline`：引入 `REQUEST_INFORMATION`、`REQUEST_UPDATE_EXTENT`、`REQUEST_DATA`。
 - `stage144-pipeline-timestamps`：区分算法 MTime、数据 MTime 和执行时间。
 - `stage145-demand-driven-pipeline`：让 executive 根据时间戳和 request 判断是否需要执行。

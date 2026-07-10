@@ -155,6 +155,7 @@
 - `stage139-dataset-copy-summary`：加入 `vtkDataSetCopySummary`，总结 `CopyStructure`、`ShallowCopy`、`DeepCopy` 的结构、属性和所有权语义。
 - `stage140-dataset-overview`：加入 `vtkDataSetOverview`，总览 `DataObject`、`DataSet`、多种数据集、属性数组、locator、bounds cache 和复制语义。
 - `stage141-information-key`：加入 `vtkInformationKey`，让 `vtkInformation` 支持以 `location::name` key 对象读写 integer、string 和 extent。
+- `stage142-information-key-types`：加入 integer、string、double-vector 三种 typed information key，并让 key 自己封装 `Set/Get`。
 
 ## 1-100 总览
 
