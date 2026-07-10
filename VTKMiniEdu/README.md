@@ -176,6 +176,7 @@
 - `stage160-pipeline-overview`：加入 `vtkPipelineOverview`，总结 Algorithm、Executive、Request、Information 和 Mapper 的职责关系。
 - `stage161-area-picker`：加入 `vtkAreaPicker`，保存屏幕矩形区域并记录落入区域的 actor 选择结果。
 - `stage162-frustum-selection`：加入 `vtkSelectionFrustum`，把标准化屏幕矩形和 near/far 深度转换为 8 个选择视锥角点。
+- `stage163-hardware-pick-result`：加入 `vtkHardwarePickResult`，把 `vtkHardwareSelector` 的 selected id 和屏幕坐标封装成独立结果对象。
 
 ## 1-100 总览
 
