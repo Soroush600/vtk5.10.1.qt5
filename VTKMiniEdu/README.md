@@ -124,6 +124,7 @@
 - `stage108-render-to-image`：加入 `vtkImageBuffer`，让离屏目标可以把 color texture 的 RGBA 像素读回为内存图像。
 - `stage109-depth-texture`：加入 depth texture 附件，让离屏目标可以保存并读回单分量深度图像。
 - `stage110-selection-pass`：加入 `vtkSelectionPass`，用 RGB 颜色编码对象 id，并从离屏图像像素解码选择 id。
+- `stage111-hardware-selector-lite`：加入轻量 `vtkHardwareSelector`，封装选择区域、离屏选择缓冲、selection pass 和像素 id 解码。
 
 ## 1-100 总览
 
