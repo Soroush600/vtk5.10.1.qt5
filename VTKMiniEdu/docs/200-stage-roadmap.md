@@ -132,7 +132,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage143-executive-request-pipeline`：让 `vtkExecutive` 一次 update 记录 `REQUEST_INFORMATION`、`REQUEST_UPDATE_EXTENT`、`REQUEST_DATA` 三段 request。
 - `stage144-pipeline-timestamps`：区分算法 MTime、输出数据 MTime 和执行时间，并说明跨对象时间戳必须来自统一时间源。
 - `stage145-demand-driven-pipeline`：让 `vtkExecutive` 在 `REQUEST_DATA` 阶段根据时间戳决定执行或跳过 `RequestData()`。
-- `stage146-source-filter-sink`：明确 source、filter、sink 三类算法角色。
+- `stage146-source-filter-sink`：按输入连接和输出端口数量识别 source、filter、sink 三类 pipeline 节点角色。
 - `stage147-multi-input-filter`：加入双输入 filter，展示多个 input port 的调度。
 - `stage148-append-polydata`：加入 `vtkAppendPolyData`，合并多个 PolyData 输入。
 - `stage149-pass-through-filter`：加入 `vtkPassThroughFilter`，用于观察 pipeline 调度而不改变数据。
