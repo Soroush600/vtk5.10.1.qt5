@@ -36,6 +36,7 @@
 - `stage20-parallel-projection`：加入平行投影模式，并在 `glOrtho` 和 `gluPerspective` 间切换。
 - `stage21-render-backend-abstraction`：拆出 `vtkMapper` 和 `vtkOpenGLPolyDataMapper`，开始区分公共 Mapper API 与 OpenGL 后端实现。
 - `stage22-opengl-state-cache`：加入 `vtkOpenGLState`，集中缓存和应用 Property 对应的 OpenGL 状态。
+- `stage23-opengl-buffer-object`：加入 `vtkOpenGLBufferObject`，让 OpenGL mapper 能把 PolyData 顶点展开为可缓存的 buffer 数据。
 
 ## 阅读建议
 
