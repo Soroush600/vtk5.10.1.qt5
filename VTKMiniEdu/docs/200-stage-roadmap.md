@@ -193,7 +193,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage190-mini-console-commands`：加入 `vtkMiniConsoleCommands`，用文本命令修改 viewer 的 actor 属性和 active camera。
 - `stage191-scripted-scene-file`：加入 `vtkScriptedSceneFile`，从文本脚本逐行执行 viewer 命令。
 - `stage192-regression-image-test-lite`：加入 `vtkRegressionImageTestLite`，比较两张 `vtkImageBuffer` 的像素差异。
-- `stage193-golden-data-test`：保存和比较 reader/filter 输出数据。
+- `stage193-golden-data-test`：加入 `vtkGoldenDataTest`，比较 `vtkPolyData` 的点数、cell 数和 bounds 摘要。
 - `stage194-performance-counter`：统计帧率、draw call、buffer upload 和 pipeline update。
 - `stage195-vtk-source-map`：建立 MiniVTK 类到 VTK 5.10.1 源码文件的映射表。
 - `stage196-opengl-source-reading-guide`：编写 VTK OpenGL 封装源码阅读指南。

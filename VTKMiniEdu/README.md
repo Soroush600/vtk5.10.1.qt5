@@ -206,6 +206,7 @@
 - `stage190-mini-console-commands`：加入 `vtkMiniConsoleCommands`，用文本命令修改 viewer 的 actor 属性和 active camera。
 - `stage191-scripted-scene-file`：加入 `vtkScriptedSceneFile`，从文本脚本逐行执行 viewer 命令。
 - `stage192-regression-image-test-lite`：加入 `vtkRegressionImageTestLite`，比较两张 `vtkImageBuffer` 的像素差异。
+- `stage193-golden-data-test`：加入 `vtkGoldenDataTest`，比较 `vtkPolyData` 的点数、cell 数和 bounds 摘要。
 
 ## 1-100 总览
 
