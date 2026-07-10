@@ -63,6 +63,7 @@
 - `stage47-interactor-event-router`：加入 `vtkInteractorEventRouter`，把 Win32 鼠标消息路由到 interactor style。
 - `stage48-widget-base`：加入 `vtkWidget` 基类，让 widget 可以优先处理并消费交互事件。
 - `stage49-box-widget-lite`：加入轻量 `vtkBoxWidget`，保存 bounds 并响应左键拖拽位移。
+- `stage50-axes-actor`：加入轻量 `vtkAxesActor`，表达 X/Y/Z 三条坐标轴的端点和标签。
 
 ## 阅读建议
 
