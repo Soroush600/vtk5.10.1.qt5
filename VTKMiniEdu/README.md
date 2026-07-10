@@ -200,6 +200,7 @@
 - `stage184-live-object-report`：加入 `vtkLiveObjectReport`，根据对象注册表输出存活对象数量、分类统计和残留警告。
 - `stage185-render-resource-report`：加入 `vtkRenderResourceReport`，统计并输出 OpenGL buffer、VAO、texture、shader 和 framebuffer 数量。
 - `stage186-pipeline-inspector`：加入 `vtkPipelineInspector`，记录并输出算法节点、端口数量和连接关系。
+- `stage187-scene-inspector`：加入 `vtkSceneInspector`，记录并输出 renderer、actor、mapper、data 的场景结构。
 
 ## 1-100 总览
 
