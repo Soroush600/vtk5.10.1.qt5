@@ -1,0 +1,166 @@
+#pragma once
+
+#include "vtkBoundingBox.h"
+#include "vtkCellArray.h"
+#include "vtkCellData.h"
+#include "vtkPointData.h"
+#include "vtkTypes.h"
+
+#include <array>
+#include <vector>
+
+class vtkPolyData
+{
+public:
+  vtkPolyData()
+    : MTime(this->NextTime())
+    , PointData()
+    , CellData()
+  {
+    this->PointData.SetModifiedCallback(&vtkPolyData::ModifiedCallback, this);
+    this->CellData.SetModifiedCallback(&vtkPolyData::ModifiedCallback, this);
+  }
+
+  void Clear()
+  {
+    this->Points.clear();
+    this->Triangles.clear();
+    this->Quads.clear();
+    this->Lines.clear();
+    this->LineCells.Reset();
+    this->Vertices.clear();
+    this->PointNormals.clear();
+    this->Modified();
+  }
+
+  int AddPoint(double x, double y, double z)
+  {
+    this->Points.push_back(vtkMakeVec3(x, y, z));
+    this->Modified();
+    return static_cast<int>(this->Points.size() - 1);
+  }
+
+  void AddTriangle(int a, int b, int c)
+  {
+    this->Triangles.push_back({ { a, b, c } });
+    this->Modified();
+  }
+
+  void AddQuad(int a, int b, int c, int d)
+  {
+    this->Quads.push_back({ { a, b, c, d } });
+    this->Modified();
+  }
+
+  void AddLine(int a, int b)
+  {
+    this->Lines.push_back({ { a, b } });
+    int ids[2] = { a, b };
+    this->LineCells.InsertNextCell(2, ids);
+    this->Modified();
+  }
+
+  void AddVertex(int pointId)
+  {
+    this->Vertices.push_back(pointId);
+    this->Modified();
+  }
+
+  int GetNumberOfPoints() const { return static_cast<int>(this->Points.size()); }
+  int GetNumberOfTriangles() const { return static_cast<int>(this->Triangles.size()); }
+  int GetNumberOfQuads() const { return static_cast<int>(this->Quads.size()); }
+  int GetNumberOfLines() const { return static_cast<int>(this->Lines.size()); }
+  int GetNumberOfVertices() const { return static_cast<int>(this->Vertices.size()); }
+  vtkVec3 GetPoint(int index) const { return this->Points[static_cast<size_t>(index)]; }
+  const std::array<int, 3>& GetTriangle(int index) const { return this->Triangles[static_cast<size_t>(index)]; }
+  const std::array<int, 4>& GetQuad(int index) const { return this->Quads[static_cast<size_t>(index)]; }
+  const std::array<int, 2>& GetLine(int index) const { return this->Lines[static_cast<size_t>(index)]; }
+  int GetVertex(int index) const { return this->Vertices[static_cast<size_t>(index)]; }
+  vtkCellArray* GetLines() { return &this->LineCells; }
+  const vtkCellArray* GetLines() const { return &this->LineCells; }
+
+  void AddPointNormal(vtkVec3 normal)
+  {
+    this->PointNormals.push_back(normal);
+    this->Modified();
+  }
+
+  void ClearPointNormals()
+  {
+    this->PointNormals.clear();
+    this->Modified();
+  }
+
+  void Modified()
+  {
+    this->MTime = this->NextTime();
+  }
+
+  unsigned long GetMTime() const
+  {
+    return this->MTime;
+  }
+
+  vtkPointData* GetPointData()
+  {
+    return &this->PointData;
+  }
+
+  vtkCellData* GetCellData()
+  {
+    return &this->CellData;
+  }
+
+  const vtkPointData* GetPointData() const
+  {
+    return &this->PointData;
+  }
+
+  const vtkCellData* GetCellData() const
+  {
+    return &this->CellData;
+  }
+
+  int GetNumberOfPointNormals() const
+  {
+    return static_cast<int>(this->PointNormals.size());
+  }
+
+  vtkVec3 GetPointNormal(int index) const
+  {
+    return this->PointNormals[static_cast<size_t>(index)];
+  }
+
+  vtkBoundingBox GetBounds() const
+  {
+    vtkBoundingBox bounds;
+    for (size_t i = 0; i < this->Points.size(); ++i)
+    {
+      bounds.AddPoint(this->Points[i]);
+    }
+    return bounds;
+  }
+
+private:
+  static void ModifiedCallback(void* self)
+  {
+    static_cast<vtkPolyData*>(self)->Modified();
+  }
+
+  static unsigned long NextTime()
+  {
+    static unsigned long globalTime = 0;
+    return ++globalTime;
+  }
+
+  std::vector<vtkVec3> Points;
+  std::vector<std::array<int, 3> > Triangles;
+  std::vector<std::array<int, 4> > Quads;
+  std::vector<std::array<int, 2> > Lines;
+  vtkCellArray LineCells;
+  std::vector<int> Vertices;
+  std::vector<vtkVec3> PointNormals;
+  unsigned long MTime;
+  vtkPointData PointData;
+  vtkCellData CellData;
+};
