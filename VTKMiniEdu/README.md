@@ -190,6 +190,7 @@
 - `stage174-scalar-bar-actor`：加入 `vtkScalarBarActor`，绑定 lookup table 并生成颜色条采样色段。
 - `stage175-text-actor-lite`：加入 `vtkTextActor`，保存屏幕文字内容、位置、颜色和字号。
 - `stage176-corner-annotation`：加入 `vtkCornerAnnotation`，用四个 `vtkTextActor` 管理窗口四角注释文字。
+- `stage177-camera-orientation-widget`：加入 `vtkCameraOrientationWidget`，从相机提取 forward、up、right 方向供方向标记使用。
 
 ## 1-100 总览
 
