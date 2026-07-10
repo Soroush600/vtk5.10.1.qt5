@@ -177,6 +177,7 @@
 - `stage161-area-picker`：加入 `vtkAreaPicker`，保存屏幕矩形区域并记录落入区域的 actor 选择结果。
 - `stage162-frustum-selection`：加入 `vtkSelectionFrustum`，把标准化屏幕矩形和 near/far 深度转换为 8 个选择视锥角点。
 - `stage163-hardware-pick-result`：加入 `vtkHardwarePickResult`，把 `vtkHardwareSelector` 的 selected id 和屏幕坐标封装成独立结果对象。
+- `stage164-selection-node`：加入 `vtkSelectionNode`，用 field type、content type 和 id 列表表达 actor、cell 或 point 选择。
 
 ## 1-100 总览
 
