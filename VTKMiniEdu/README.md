@@ -202,6 +202,7 @@
 - `stage186-pipeline-inspector`：加入 `vtkPipelineInspector`，记录并输出算法节点、端口数量和连接关系。
 - `stage187-scene-inspector`：加入 `vtkSceneInspector`，记录并输出 renderer、actor、mapper、data 的场景结构。
 - `stage188-property-editor-lite`：加入 `vtkPropertyEditorLite`，运行时修改颜色、线宽、点大小和显示模式。
+- `stage189-camera-control-panel-lite`：加入 `vtkCameraControlPanelLite`，运行时修改相机位置、焦点、投影和裁剪范围。
 
 ## 1-100 总览
 
