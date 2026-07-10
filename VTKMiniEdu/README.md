@@ -154,6 +154,7 @@
 - `stage138-dataset-bounds-cache`：为 `vtkPolyData` 和 `vtkUnstructuredGrid` 加入 bounds 缓存、构建时间和 `Modified()` 失效策略。
 - `stage139-dataset-copy-summary`：加入 `vtkDataSetCopySummary`，总结 `CopyStructure`、`ShallowCopy`、`DeepCopy` 的结构、属性和所有权语义。
 - `stage140-dataset-overview`：加入 `vtkDataSetOverview`，总览 `DataObject`、`DataSet`、多种数据集、属性数组、locator、bounds cache 和复制语义。
+- `stage141-information-key`：加入 `vtkInformationKey`，让 `vtkInformation` 支持以 `location::name` key 对象读写 integer、string 和 extent。
 
 ## 1-100 总览
 
