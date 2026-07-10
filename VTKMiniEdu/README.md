@@ -95,6 +95,7 @@
 - `stage79-data-object-base`：提炼 `vtkDataObject`，让 `vtkPolyData` 拥有统一的数据对象基类和类型标识。
 - `stage80-dataset-base`：提炼 `vtkDataSet`，把点数、cell 数和 bounds 这些几何数据集公共接口放到 `vtkPolyData` 之上。
 - `stage81-executive-lite`：加入极简 `vtkExecutive`，让算法 `Update()` 先进入 executive，再由它调度内部执行。
+- `stage82-pipeline-request-object`：加入极简 `vtkPipelineRequest`，让 executive 用 `REQUEST_DATA` 表达一次数据生成请求。
 
 ## 阅读建议
 
