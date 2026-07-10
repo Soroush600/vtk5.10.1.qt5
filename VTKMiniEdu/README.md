@@ -170,6 +170,7 @@
 - `stage154-error-propagation`：加入 `vtkErrorForwarder`，把子算法 `ErrorEvent` 转发为父算法错误状态和 ErrorEvent。
 - `stage155-pipeline-cache-invalidation`：加入 `vtkPipelineCacheInspector`，集中解释 build time、algorithm mtime 和 cache invalidation 规则。
 - `stage156-executive-debug-graph`：加入 `vtkExecutiveDebugGraph`，把 executive request 历史输出为节点和相邻调度边。
+- `stage157-pipeline-profiler`：加入 `vtkPipelineProfiler`，包装算法 `Update()` 并记录执行次数、最近耗时和累计耗时。
 
 ## 1-100 总览
 
