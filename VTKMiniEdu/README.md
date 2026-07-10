@@ -172,6 +172,7 @@
 - `stage156-executive-debug-graph`：加入 `vtkExecutiveDebugGraph`，把 executive request 历史输出为节点和相邻调度边。
 - `stage157-pipeline-profiler`：加入 `vtkPipelineProfiler`，包装算法 `Update()` 并记录执行次数、最近耗时和累计耗时。
 - `stage158-information-debug-dump`：加入 `vtkInformationDebugDump`，把 request 中的 `request-name` 和 `update-extent` 输出为可读文本。
+- `stage159-pipeline-case-study`：加入 `vtkPipelineCaseStudy`，串起 `vtkSphereSource -> vtkPolyDataNormals -> vtkPolyDataMapper` 的完整阅读样例。
 
 ## 1-100 总览
 
