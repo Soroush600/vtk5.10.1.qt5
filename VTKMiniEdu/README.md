@@ -93,6 +93,7 @@
 - `stage77-polydata-copy-structure`：给 `vtkPolyData` 加入 `CopyStructure()`，只复制 points 和 cell 拓扑，不复制 point data / cell data。
 - `stage78-polydata-shallow-deep-copy`：给 `vtkPolyData` 加入 `ShallowCopy()` 和 `DeepCopy()`，区分属性数组共享和克隆。
 - `stage79-data-object-base`：提炼 `vtkDataObject`，让 `vtkPolyData` 拥有统一的数据对象基类和类型标识。
+- `stage80-dataset-base`：提炼 `vtkDataSet`，把点数、cell 数和 bounds 这些几何数据集公共接口放到 `vtkPolyData` 之上。
 
 ## 阅读建议
 
