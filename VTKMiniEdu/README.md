@@ -106,6 +106,7 @@
 - `stage90-reader-factory`：加入 `vtkReaderFactory`，根据文件扩展名创建教学版 PolyData、STL 或 OBJ reader。
 - `stage91-scene-loader-lite`：加入轻量 `vtkSceneLoader`，把 reader factory、reader、mapper 和 renderer reset 串成最小场景加载流程。
 - `stage92-camera-bookmark`：加入 `vtkCameraBookmark`，保存和恢复相机位置、焦点、view up、投影参数和裁剪范围。
+- `stage93-render-window-size-dpi`：让 render window 显式区分逻辑窗口尺寸、framebuffer 像素尺寸和像素比例，并用 framebuffer 像素计算 renderer viewport。
 
 ## 阅读建议
 
