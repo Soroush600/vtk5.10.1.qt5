@@ -67,6 +67,7 @@
 - `stage51-orientation-marker`：加入 `vtkOrientationMarkerWidget`，管理 axes marker 和归一化 viewport。
 - `stage52-polydata-clean`：加入 `vtkCleanPolyData`，合并重复点并重映射三角形索引。
 - `stage53-triangle-filter`：加入 `vtkTriangleFilter`，并支持把 quad cell 拆成两个 triangle。
+- `stage54-elevation-filter`：加入 `vtkElevationFilter`，根据点在方向线上的投影生成点标量。
 
 ## 阅读建议
 
