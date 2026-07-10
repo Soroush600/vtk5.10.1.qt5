@@ -44,6 +44,21 @@
 - `stage28-gpu-resource-mtime`：让 PolyData MTime 驱动 mapper 的 GPU 资源缓存重建判断。
 - `stage29-camera-matrix`：让 `vtkCamera` 显式生成 view/projection/composite matrix，并传入 shader uniform。
 - `stage30-render-pass-lite`：加入最小 `vtkRenderPass`，让 Renderer 的 Actor 渲染循环可以由 pass 接管。
+- `stage31-data-array`：提炼 `vtkDataArray` / `vtkFloatArray`，表示带分量的数值数组。
+
+## 后续规划
+
+31 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
+
+- `stage32-point-data-cell-data`：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
+- `stage33-scalar-color-mapping`：让 mapper 根据标量数组生成顶点颜色。
+- `stage34-lookup-table`：加入 `vtkLookupTable`，独立管理标量到颜色的映射规则。
+- `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
+- `stage36-stl-reader`：读取 ASCII STL 三角面片模型。
+- `stage37-obj-reader-lite`：读取 OBJ 中最基础的 `v` 和 `f` 面片。
+- `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
+- `stage39-selection-highlight`：把 picking 结果转成可见的 Actor 级高亮。
+- `stage40-mini-viewer-framework`：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
 
 ## 阅读建议
 

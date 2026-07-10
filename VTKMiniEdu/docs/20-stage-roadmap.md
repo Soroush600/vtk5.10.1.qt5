@@ -983,3 +983,286 @@ stage38-polydata-writer
 stage39-selection-highlight
 stage40-mini-viewer-framework
 ```
+
+## 21 到 40 正式设计方案
+
+21 到 40 分成两段推进：21 到 30 继续学习 VTK 对 OpenGL 后端的封装，31 到 40 再回到数据属性、文件读写和最小查看器应用骨架。这样安排的好处是：先把渲染后端的状态、buffer、VAO、shader、matrix、render pass 讲清楚，再让 reader、writer、颜色映射和选择高亮接到这个后端上。
+
+### Stage 21: Render Backend Abstraction
+
+目录名：`stage21-render-backend-abstraction`
+
+目标：拆出 `vtkMapper` 和 `vtkOpenGLPolyDataMapper`，区分公共 Mapper API 与 OpenGL 后端实现。
+
+学习重点：
+
+```text
+Actor 依赖抽象 Mapper
+vtkPolyDataMapper 负责数据连接
+vtkOpenGLPolyDataMapper 负责把数据翻译成 OpenGL 绘制资源
+```
+
+### Stage 22: OpenGL State Cache
+
+目录名：`stage22-opengl-state-cache`
+
+目标：加入 `vtkOpenGLState`，集中缓存和应用 OpenGL 状态。
+
+学习重点：
+
+```text
+OpenGL 是状态机
+Property 如何翻译成颜色、线宽、点大小和多边形模式
+状态缓存为什么能减少分散的 gl 调用
+```
+
+### Stage 23: OpenGL Buffer Object
+
+目录名：`stage23-opengl-buffer-object`
+
+目标：加入 `vtkOpenGLBufferObject`，把 PolyData 顶点展开成连续 buffer 数据。
+
+学习重点：
+
+```text
+PolyData 的 points/cells 如何变成可绘制顶点流
+Mapper 为什么需要保存 GPU 资源
+输入数据不变时为什么不应重复上传
+```
+
+### Stage 24: OpenGL Vertex Array Object
+
+目录名：`stage24-opengl-vertex-array-object`
+
+目标：加入 `vtkOpenGLVertexArrayObject`，记录 attribute 与 buffer 的绑定关系。
+
+学习重点：
+
+```text
+VAO 表示输入布局，不表示模型数据本身
+vertexMC 这类 attribute 名称如何连接 shader 和 buffer
+Mapper 如何把数据布局封装起来
+```
+
+### Stage 25: Shader Program
+
+目录名：`stage25-shader-program`
+
+目标：加入 `vtkShaderProgram`，保存 shader source、attribute location 和 uniform。
+
+学习重点：
+
+```text
+shader program 是现代 OpenGL 绘制入口
+attribute 和 uniform 分别承担什么职责
+Mapper 如何准备默认 shader
+```
+
+### Stage 26: Modern PolyData Mapper
+
+目录名：`stage26-modern-polydata-mapper`
+
+目标：把 OpenGL state、buffer、VAO、shader 串成现代 PolyData mapper 的资源准备链路。
+
+学习重点：
+
+```text
+一次 Draw 前需要哪些资源
+Property 如何进入 shader uniform
+现代 OpenGL 资源准备和实际绘制可以分阶段理解
+```
+
+### Stage 27: Shader Lighting
+
+目录名：`stage27-shader-lighting`
+
+目标：加入 normal buffer、`normalMC` attribute 和灯光 uniform。
+
+学习重点：
+
+```text
+法线数据如何作为 attribute 进入 shader
+vtkLight 如何转成 lightDirection 和 lightColor
+固定管线光照与 shader 光照的数据通路差异
+```
+
+### Stage 28: GPU Resource MTime
+
+目录名：`stage28-gpu-resource-mtime`
+
+目标：让 PolyData 的 ModifiedTime 驱动 GPU 资源缓存重建。
+
+学习重点：
+
+```text
+MTime 不只服务于 pipeline，也服务于渲染资源缓存
+Mapper 如何判断输入数据是否变化
+CPU 数据和 GPU 缓存之间需要同步边界
+```
+
+### Stage 29: Camera Matrix
+
+目录名：`stage29-camera-matrix`
+
+目标：让 `vtkCamera` 显式生成 view/projection/composite matrix，并传入 shader uniform。
+
+学习重点：
+
+```text
+Camera 如何从 gluLookAt 参数容器变成矩阵生产者
+model-view-projection matrix 如何进入 shader
+透视投影和平行投影如何统一为矩阵输出
+```
+
+### Stage 30: Render Pass Lite
+
+目录名：`stage30-render-pass-lite`
+
+目标：加入最小 `vtkRenderPass`，让 Renderer 的 Actor 渲染循环可以由 pass 接管。
+
+学习重点：
+
+```text
+Renderer 管场景，RenderPass 管一段渲染流程
+为什么选择、高亮、离屏和后处理适合放到 pass 思路里扩展
+```
+
+### Stage 31: Data Array
+
+目录名：`stage31-data-array`
+
+目标：提炼 `vtkDataArray` / `vtkFloatArray`，表示带分量的数值数组。
+
+学习重点：
+
+```text
+tuple 和 component 的区别
+点坐标、法线、颜色、标量为什么都可以看成数组
+数组名称在属性系统中的作用
+```
+
+### Stage 32: Point Data Cell Data
+
+目录名：`stage32-point-data-cell-data`
+
+目标：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
+
+学习重点：
+
+```text
+几何拓扑和属性数据为什么分开保存
+point data 与 cell data 的语义差异
+法线、标量、颜色如何挂到 PolyData 上
+```
+
+### Stage 33: Scalar Color Mapping
+
+目录名：`stage33-scalar-color-mapping`
+
+目标：让 mapper 根据标量数组生成顶点颜色。
+
+学习重点：
+
+```text
+标量不是颜色，mapper 负责把标量映射成颜色
+点标量如何随三角形顶点展开
+颜色 attribute 如何进入 OpenGL 后端
+```
+
+### Stage 34: Lookup Table
+
+目录名：`stage34-lookup-table`
+
+目标：加入 `vtkLookupTable`，独立管理标量到颜色的映射规则。
+
+学习重点：
+
+```text
+色表为什么独立于 mapper
+scalar range 如何影响颜色结果
+lookup table 如何被多个 mapper 复用
+```
+
+### Stage 35: PolyData Reader
+
+目录名：`stage35-polydata-reader`
+
+目标：读取一个极简教学版 PolyData 文本文件。
+
+学习重点：
+
+```text
+Reader 也是 pipeline 源头
+文件内容如何转换成 vtkPolyData
+程序生成数据和文件读取数据如何统一交给 mapper
+```
+
+### Stage 36: STL Reader
+
+目录名：`stage36-stl-reader`
+
+目标：读取 ASCII STL 三角面片模型。
+
+学习重点：
+
+```text
+外部三角网格如何进入 PolyData
+STL 的 facet/vertex 如何对应 points/cells
+Reader、Normals、Mapper 如何串联
+```
+
+### Stage 37: OBJ Reader Lite
+
+目录名：`stage37-obj-reader-lite`
+
+目标：读取 OBJ 中最基础的 `v` 和 `f` 面片。
+
+学习重点：
+
+```text
+不同文件格式如何统一输出 vtkPolyData
+多边形面如何三角化
+Reader 的职责边界在哪里
+```
+
+### Stage 38: PolyData Writer
+
+目录名：`stage38-polydata-writer`
+
+目标：把 `vtkPolyData` 写回极简教学文本格式。
+
+学习重点：
+
+```text
+Writer 和 Reader 在 pipeline 中的角色差异
+内存数据如何序列化
+为什么调试渲染框架时需要可读写的中间数据
+```
+
+### Stage 39: Selection Highlight
+
+目录名：`stage39-selection-highlight`
+
+目标：把 picking 结果转成可见的 Actor 级高亮。
+
+学习重点：
+
+```text
+选择是交互结果，高亮是渲染表现
+如何临时覆盖 Actor 的外观状态
+RenderPass 如何为特殊绘制流程留入口
+```
+
+### Stage 40: Mini Viewer Framework
+
+目录名：`stage40-mini-viewer-framework`
+
+目标：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
+
+学习重点：
+
+```text
+一个可用 VTK 程序的主干结构
+数据、相机、交互、选择、高亮如何协作
+为什么仍保持原生 VTK 独立 3D 窗口，而不引入 Qt
+```
