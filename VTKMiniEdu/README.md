@@ -146,6 +146,7 @@
 - `stage130-hexahedron-cell`：加入轻量 `vtkHexahedron`，提供六面体 8 点访问、bounds、中心点和轴对齐体积计算。
 - `stage131-generic-cell`：加入轻量 `vtkGenericCell`，用统一接口拷贝并访问 tetra/hexahedron 的 cell 类型、点、bounds 和中心点。
 - `stage132-cell-locator-lite`：加入轻量 `vtkCellLocator`，为 `vtkUnstructuredGrid` 的 cell 缓存 bounds 并按点做候选 cell 查找。
+- `stage133-point-locator-lite`：加入轻量 `vtkPointLocator`，缓存 `vtkUnstructuredGrid` 点坐标并用线性扫描支持最近点查找。
 
 ## 1-100 总览
 
