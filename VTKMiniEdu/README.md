@@ -45,12 +45,12 @@
 - `stage29-camera-matrix`：让 `vtkCamera` 显式生成 view/projection/composite matrix，并传入 shader uniform。
 - `stage30-render-pass-lite`：加入最小 `vtkRenderPass`，让 Renderer 的 Actor 渲染循环可以由 pass 接管。
 - `stage31-data-array`：提炼 `vtkDataArray` / `vtkFloatArray`，表示带分量的数值数组。
+- `stage32-point-data-cell-data`：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
 
 ## 后续规划
 
-31 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
+33 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
 
-- `stage32-point-data-cell-data`：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
 - `stage33-scalar-color-mapping`：让 mapper 根据标量数组生成顶点颜色。
 - `stage34-lookup-table`：加入 `vtkLookupTable`，独立管理标量到颜色的映射规则。
 - `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
