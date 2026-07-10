@@ -104,6 +104,7 @@
 - `stage88-error-event`：加入 `ErrorEvent` / `WarningEvent` 和算法错误状态，让 reader 文件错误通过 observer 传播。
 - `stage89-pipeline-debug-trace`：让 `vtkExecutive` 可挂接 `vtkDebugLogger`，记录 request update、RequestData 执行和 cache hit。
 - `stage90-reader-factory`：加入 `vtkReaderFactory`，根据文件扩展名创建教学版 PolyData、STL 或 OBJ reader。
+- `stage91-scene-loader-lite`：加入轻量 `vtkSceneLoader`，把 reader factory、reader、mapper 和 renderer reset 串成最小场景加载流程。
 
 ## 阅读建议
 
