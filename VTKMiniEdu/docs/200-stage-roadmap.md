@@ -165,7 +165,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage169-interactor-style-switch`：加入 `vtkInteractorStyleSwitch`，按当前 active style 在相机、框选和 Actor 拖动模式之间转发事件。
 - `stage170-widget-representation`：加入 `vtkWidgetRepresentation`，把 widget 的交互逻辑和显示状态分离。
 - `stage171-handle-widget`：加入 `vtkHandleWidget`，表达一个可拖拽控制点及其 representation 同步移动。
-- `stage172-plane-widget`：加入交互式平面 widget。
+- `stage172-plane-widget`：加入 `vtkPlaneWidget`，保存 origin/normal 并用鼠标拖动平移交互平面。
 - `stage173-clip-plane-widget-demo`：用平面 widget 驱动 clip filter。
 - `stage174-scalar-bar-actor`：加入颜色条 Actor。
 - `stage175-text-actor-lite`：加入屏幕文字 Actor。
