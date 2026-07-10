@@ -40,6 +40,7 @@
 - `stage24-opengl-vertex-array-object`：加入 `vtkOpenGLVertexArrayObject`，记录 attribute 与 buffer 的绑定关系。
 - `stage25-shader-program`：加入 `vtkShaderProgram`，保存 shader source、attribute location 和简单 uniform。
 - `stage26-modern-polydata-mapper`：把 OpenGL state、buffer、VAO、shader 串成现代 PolyData mapper 的资源准备链路。
+- `stage27-shader-lighting`：加入 normal buffer、`normalMC` attribute 和灯光 uniform，建立 shader 光照数据通路。
 
 ## 阅读建议
 
