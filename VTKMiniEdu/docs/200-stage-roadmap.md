@@ -140,7 +140,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage151-image-streaming`：加入 `vtkStreamingImageSource`，把 requested extent 映射为局部 `vtkImageData` dimensions 和 scalar buffer。
 - `stage152-abort-execute`：给 `vtkPolyDataAlgorithm` 加入协作式 abort flag，并让 executive 记录最近一次数据请求是否中断。
 - `stage153-progress-observer-chain`：加入 `vtkProgressForwarder`，把子算法 `ProgressEvent` 映射并转发为父算法进度。
-- `stage154-error-propagation`：让 reader/filter 错误通过 observer 和错误状态传递。
+- `stage154-error-propagation`：加入 `vtkErrorForwarder`，把子算法 `ErrorEvent` 转发为父算法错误状态和 ErrorEvent。
 - `stage155-pipeline-cache-invalidation`：系统整理 pipeline 缓存失效规则。
 - `stage156-executive-debug-graph`：输出 executive request 调度图。
 - `stage157-pipeline-profiler`：记录每个算法执行耗时和执行次数。
