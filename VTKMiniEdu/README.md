@@ -48,12 +48,12 @@
 - `stage32-point-data-cell-data`：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
 - `stage33-scalar-color-mapping`：让 mapper 根据标量数组生成顶点颜色。
 - `stage34-lookup-table`：加入 `vtkLookupTable`，独立管理标量到颜色的映射规则。
+- `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
 
 ## 后续规划
 
-35 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
+36 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
 
-- `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
 - `stage36-stl-reader`：读取 ASCII STL 三角面片模型。
 - `stage37-obj-reader-lite`：读取 OBJ 中最基础的 `v` 和 `f` 面片。
 - `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
