@@ -130,6 +130,7 @@
 - `stage114-depth-peeling-lite`：加入教学版 `vtkDepthPeelingPass`，用多层离屏目标和 depth image 表达透明对象多 pass 剥离流程。
 - `stage115-render-pass-categories`：加入 `vtkRenderPassCollection`，按 opaque、translucent、overlay 三类组织和调度 render pass。
 - `stage116-shader-cache`：加入 `vtkShaderCache`，按 shader 源码生成 key 复用已编译的 `vtkShaderProgram`。
+- `stage117-gpu-resource-lifecycle`：扩展 `vtkGPUResourceManager`，统一追踪并释放 VBO、VAO、texture、shader cache 和 FBO。
 
 ## 1-100 总览
 
