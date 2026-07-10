@@ -189,6 +189,7 @@
 - `stage173-clip-plane-widget-demo`：加入 `vtkClipPlaneWidgetConnector`，把 plane widget 的参数同步到 `vtkClipPolyData`。
 - `stage174-scalar-bar-actor`：加入 `vtkScalarBarActor`，绑定 lookup table 并生成颜色条采样色段。
 - `stage175-text-actor-lite`：加入 `vtkTextActor`，保存屏幕文字内容、位置、颜色和字号。
+- `stage176-corner-annotation`：加入 `vtkCornerAnnotation`，用四个 `vtkTextActor` 管理窗口四角注释文字。
 
 ## 1-100 总览
 
