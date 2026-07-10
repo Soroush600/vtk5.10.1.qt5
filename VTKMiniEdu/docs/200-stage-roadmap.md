@@ -195,7 +195,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage192-regression-image-test-lite`：加入 `vtkRegressionImageTestLite`，比较两张 `vtkImageBuffer` 的像素差异。
 - `stage193-golden-data-test`：加入 `vtkGoldenDataTest`，比较 `vtkPolyData` 的点数、cell 数和 bounds 摘要。
 - `stage194-performance-counter`：加入 `vtkPerformanceCounter`，统计帧数、draw call、buffer upload 和 pipeline update。
-- `stage195-vtk-source-map`：建立 MiniVTK 类到 VTK 5.10.1 源码文件的映射表。
+- `stage195-vtk-source-map`：加入 `vtkSourceMap`，建立 MiniVTK 关键类到 VTK 5.10.1 源码文件的映射。
 - `stage196-opengl-source-reading-guide`：编写 VTK OpenGL 封装源码阅读指南。
 - `stage197-pipeline-source-reading-guide`：编写 VTK pipeline 源码阅读指南。
 - `stage198-object-model-reading-guide`：编写 VTK object、factory、observer 源码阅读指南。
