@@ -158,6 +158,7 @@
 - `stage142-information-key-types`：加入 integer、string、double-vector 三种 typed information key，并让 key 自己封装 `Set/Get`。
 - `stage143-executive-request-pipeline`：让 `vtkExecutive` 一次 update 记录 `REQUEST_INFORMATION`、`REQUEST_UPDATE_EXTENT`、`REQUEST_DATA` 三段 request。
 - `stage144-pipeline-timestamps`：区分算法 MTime、输出数据 MTime 和执行时间，并让 `vtkPolyData` 接入统一时间源。
+- `stage145-demand-driven-pipeline`：让 `vtkExecutive` 在 `REQUEST_DATA` 阶段根据时间戳决定执行或跳过 `RequestData()`。
 
 ## 1-100 总览
 
