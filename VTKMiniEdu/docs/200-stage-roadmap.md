@@ -162,7 +162,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage166-highlight-mapper`：让 `vtkPolyDataMapper` 接收 `vtkSelection`，保存 cell/point 级高亮 id 列表并支持查询。
 - `stage167-rubber-band-interactor-style`：加入 `vtkInteractorStyleRubberBandPick`，把鼠标拖拽转换为 `vtkAreaPicker` 框选区域。
 - `stage168-trackball-actor-style`：加入 `vtkInteractorStyleTrackballActor`，把鼠标拖拽转换为目标 Actor 的 XY 平移。
-- `stage169-interactor-style-switch`：支持运行时切换交互风格。
+- `stage169-interactor-style-switch`：加入 `vtkInteractorStyleSwitch`，按当前 active style 在相机、框选和 Actor 拖动模式之间转发事件。
 - `stage170-widget-representation`：分离 widget 逻辑对象和显示 representation。
 - `stage171-handle-widget`：加入控制点 widget。
 - `stage172-plane-widget`：加入交互式平面 widget。
