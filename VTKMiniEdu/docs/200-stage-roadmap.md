@@ -142,7 +142,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage153-progress-observer-chain`：加入 `vtkProgressForwarder`，把子算法 `ProgressEvent` 映射并转发为父算法进度。
 - `stage154-error-propagation`：加入 `vtkErrorForwarder`，把子算法 `ErrorEvent` 转发为父算法错误状态和 ErrorEvent。
 - `stage155-pipeline-cache-invalidation`：加入 `vtkPipelineCacheInspector`，集中解释 build time、algorithm mtime 和 cache invalidation 规则。
-- `stage156-executive-debug-graph`：输出 executive request 调度图。
+- `stage156-executive-debug-graph`：加入 `vtkExecutiveDebugGraph`，把 executive request 历史输出为节点和相邻调度边。
 - `stage157-pipeline-profiler`：记录每个算法执行耗时和执行次数。
 - `stage158-information-debug-dump`：打印 request 中的 information key/value。
 - `stage159-pipeline-case-study`：用 reader-filter-mapper 串起一次完整 pipeline 案例。
