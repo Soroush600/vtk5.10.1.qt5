@@ -1,0 +1,269 @@
+# MiniVTK 100 阶段学习路线
+
+## 总目标
+
+`VTKMiniEdu` 的目标不是复刻完整 VTK，而是做一个源码量可控、每一步都能读懂的教学版 MiniVTK。
+
+核心学习对象是：
+
+```text
+VTK 如何组织 3D 渲染对象
+VTK 如何把数据对象交给 Mapper
+Mapper 如何封装 OpenGL 状态、buffer、shader 和绘制调用
+RenderWindow 如何封装原生窗口和 OpenGL context
+Interactor 如何把平台事件变成相机操作
+VTK 为什么需要 pipeline、ModifiedTime、Object、Observer、Factory、Executive 等机制
+应用层如何把 reader、scene、logger、timer 和 viewer 串成闭环
+```
+
+## 总设计原则
+
+```text
+源码少 > 功能完整
+链路清楚 > 架构通用
+每阶段只新增一个主要概念
+类名尽量接近 VTK
+内部实现允许大幅简化
+每个 stage 独立目录，不共享源码
+设计文档统一使用中文
+```
+
+每个 stage 都包含：
+
+```text
+MiniVTK/
+Demo/
+Tests/
+docs/
+CMakeLists.txt
+```
+
+## 四条主线
+
+### 渲染主线
+
+```text
+RenderWindow -> Renderer -> Prop/Actor -> Mapper -> OpenGL
+```
+
+对应阶段：
+
+```text
+stage01-08    原生窗口、交互、相机、Actor、Property、Transform、Lighting、Normals
+stage21-30    OpenGL 后端抽象、state、buffer、VAO、shader、camera matrix、render pass
+stage41-51    render state、viewport、坐标转换、拾取射线、事件路由、widget、orientation marker
+stage61-70    lines/points rendering、Prop/Prop3D、Assembly、多 Renderer、Layer、Viewport
+```
+
+### 数据模型主线
+
+```text
+PolyData -> Points/Cells -> DataArray -> DataObject/DataSet
+```
+
+对应阶段：
+
+```text
+stage31-40    DataArray、PointData/CellData、scalar color、lookup table、reader/writer、viewer
+stage52-57    Clean、Triangle、Elevation、Contour、Clip、ImplicitFunction
+stage71-80    CellArray、Polyline、Polygon、CellType、copy 语义、DataObject、DataSet
+```
+
+### 管线主线
+
+```text
+Algorithm -> Executive -> Request -> Information -> Input/Output Port
+```
+
+对应阶段：
+
+```text
+stage09-10    Basic pipeline 和 ModifiedTime
+stage81-89    Executive、Request、Information、多输入/多输出、UpdateExtent、Progress/Error/Debug trace
+stage95       Pipeline graph dump
+```
+
+### 应用调试主线
+
+```text
+Object/Factory/Observer -> Logger -> Timer -> Scene -> MiniApplication
+```
+
+对应阶段：
+
+```text
+stage11-14    ObjectBase、Object、SmartPointer、ObjectFactory、Command/Observer
+stage58-60    GPU resource manager、DebugLogger、MiniApplication shell
+stage90-100   ReaderFactory、SceneLoader、CameraBookmark、DPI、Timer、GraphDump、DebugName、RefCountTrace、Scene、CommandLine、Overview
+```
+
+## 阶段总览
+
+### Stage 01-10：最小 3D 窗口、交互、相机和基础 pipeline
+
+- `stage01-static-opengl`：原生 Win32 OpenGL 独立窗口，显示一个程序生成的球体。
+- `stage02-interactor`：加入 Win32 鼠标交互和 Trackball 风格相机控制。
+- `stage03-camera-model`：提炼 `vtkCamera`，保存 position、focal point、view up。
+- `stage04-actor-property`：加入 `vtkProperty`，控制颜色、点线面显示方式和线宽点大小。
+- `stage05-transform`：加入 `vtkMatrix4x4`、`vtkTransform` 和 Actor 模型变换。
+- `stage06-multiple-actors`：Renderer 支持多个 Actor，展示场景列表管理。
+- `stage07-lighting`：加入 `vtkLight`，把灯光状态翻译到 OpenGL 固定管线。
+- `stage08-polydata-normals`：加入 `vtkPolyDataNormals`，为光照准备点法线。
+- `stage09-basic-pipeline`：加入最小数据管线，支持 `GetOutputPort()` 和 `SetInputConnection()`。
+- `stage10-modified-time`：加入 ModifiedTime 和算法缓存，展示管线按需更新。
+
+### Stage 11-20：VTK 对象模型、事件、拾取、bounds 和相机投影
+
+- `stage11-object-base`：加入 `vtkObjectBase`、`vtkObject` 和引用计数基础。
+- `stage12-smart-pointer`：加入 `vtkSmartPointer` 和 `vtkNew`，简化对象生命周期管理。
+- `stage13-object-factory-lite`：加入极简对象工厂，`vtkRenderWindow::New()` 返回 Win32 OpenGL 实现。
+- `stage14-command-observer`：加入 `vtkCommand`、`vtkCallbackCommand` 和事件观察者机制。
+- `stage15-picker`：加入 `vtkPicker`，支持世界空间射线拾取 Actor。
+- `stage16-bounding-box`：加入 `vtkBoundingBox`，支持 PolyData、Actor、Renderer 的 bounds。
+- `stage17-reset-camera`：加入 `vtkRenderer::ResetCamera()`，根据场景 bounds 自动摆放相机。
+- `stage18-clipping-range`：加入相机裁剪范围，并传递给 `gluPerspective`。
+- `stage19-view-angle`：加入相机 ViewAngle，并让 `ResetCamera()` 和投影矩阵使用它。
+- `stage20-parallel-projection`：加入平行投影模式，并在 `glOrtho` 和 `gluPerspective` 间切换。
+
+### Stage 21-30：OpenGL 后端抽象和现代渲染资源链路
+
+- `stage21-render-backend-abstraction`：拆出 `vtkMapper` 和 `vtkOpenGLPolyDataMapper`，开始区分公共 Mapper API 与 OpenGL 后端实现。
+- `stage22-opengl-state-cache`：加入 `vtkOpenGLState`，集中缓存和应用 Property 对应的 OpenGL 状态。
+- `stage23-opengl-buffer-object`：加入 `vtkOpenGLBufferObject`，让 OpenGL mapper 能把 PolyData 顶点展开为可缓存的 buffer 数据。
+- `stage24-opengl-vertex-array-object`：加入 `vtkOpenGLVertexArrayObject`，记录 attribute 与 buffer 的绑定关系。
+- `stage25-shader-program`：加入 `vtkShaderProgram`，保存 shader source、attribute location 和简单 uniform。
+- `stage26-modern-polydata-mapper`：把 OpenGL state、buffer、VAO、shader 串成现代 PolyData mapper 的资源准备链路。
+- `stage27-shader-lighting`：加入 normal buffer、`normalMC` attribute 和灯光 uniform，建立 shader 光照数据通路。
+- `stage28-gpu-resource-mtime`：让 PolyData MTime 驱动 mapper 的 GPU 资源缓存重建判断。
+- `stage29-camera-matrix`：让 `vtkCamera` 显式生成 view/projection/composite matrix，并传入 shader uniform。
+- `stage30-render-pass-lite`：加入最小 `vtkRenderPass`，让 Renderer 的 Actor 渲染循环可以由 pass 接管。
+
+### Stage 31-40：数据属性、颜色映射、文件读写和最小 viewer
+
+- `stage31-data-array`：提炼 `vtkDataArray` / `vtkFloatArray`，表示带分量的数值数组。
+- `stage32-point-data-cell-data`：让 `vtkPolyData` 拥有 `vtkPointData` 和 `vtkCellData`。
+- `stage33-scalar-color-mapping`：让 mapper 根据标量数组生成顶点颜色。
+- `stage34-lookup-table`：加入 `vtkLookupTable`，独立管理标量到颜色的映射规则。
+- `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
+- `stage36-stl-reader`：读取 ASCII STL 三角面片模型。
+- `stage37-obj-reader-lite`：读取 OBJ 中最基础的 `v` 和 `f` 面片。
+- `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
+- `stage39-selection-highlight`：把 picking 结果转成可见的 Actor 级高亮。
+- `stage40-mini-viewer-framework`：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
+
+### Stage 41-50：RenderState、坐标转换、事件路由和基础 Widget
+
+- `stage41-render-state`：加入 `vtkRenderState`，保存当前帧 renderer、camera、窗口尺寸、aspect ratio 和 frame id。
+- `stage42-render-pass-chain`：加入 `vtkRenderPassChain`，让多个 render pass 可以按顺序组成一帧渲染流程。
+- `stage43-depth-buffer-selection`：在 `vtkRenderState` 中加入 depth buffer、depth test 和 depth peeling 策略选择。
+- `stage44-coordinate-system`：加入 `vtkCoordinate` 和坐标系统枚举，显式区分 world、display、normalized display 等空间。
+- `stage45-world-display-conversion`：让 `vtkCoordinate` 使用 camera composite matrix 完成 world 到 display 的投影。
+- `stage46-camera-pick-ray`：让 `vtkCamera` 根据 display 坐标生成世界空间拾取射线。
+- `stage47-interactor-event-router`：加入 `vtkInteractorEventRouter`，把 Win32 鼠标消息路由到 interactor style。
+- `stage48-widget-base`：加入 `vtkWidget` 基类，让 widget 可以优先处理并消费交互事件。
+- `stage49-box-widget-lite`：加入轻量 `vtkBoxWidget`，保存 bounds 并响应左键拖拽位移。
+- `stage50-axes-actor`：加入轻量 `vtkAxesActor`，表达 X/Y/Z 三条坐标轴的端点和标签。
+
+### Stage 51-60：Marker、基础 filter、GPU 资源管理和应用壳
+
+- `stage51-orientation-marker`：加入 `vtkOrientationMarkerWidget`，管理 axes marker 和归一化 viewport。
+- `stage52-polydata-clean`：加入 `vtkCleanPolyData`，合并重复点并重映射三角形索引。
+- `stage53-triangle-filter`：加入 `vtkTriangleFilter`，并支持把 quad cell 拆成两个 triangle。
+- `stage54-elevation-filter`：加入 `vtkElevationFilter`，根据点在方向线上的投影生成点标量。
+- `stage55-contour-filter-lite`：加入轻量 `vtkContourFilter`，从三角形点标量中插值生成等值线段。
+- `stage56-clip-polydata-lite`：加入轻量 `vtkClipPolyData`，按平面正侧保留或丢弃三角形。
+- `stage57-plane-implicit-function`：加入 `vtkImplicitFunction` 和 `vtkPlane`，让 clip filter 使用隐函数分类点。
+- `stage58-gpu-resource-manager`：加入 `vtkGPUResourceManager`，集中管理 buffer 上传时间戳和统一释放。
+- `stage59-debug-logger`：加入 `vtkDebugLogger`，按分类记录教学版渲染、资源和管线事件。
+- `stage60-mini-application-shell`：加入 `vtkMiniApplication`，把 viewer、窗口配置、输入文件和 logger 收束成应用入口。
+
+### Stage 61-70：Prop 体系、线点绘制、Assembly 和多 Renderer
+
+- `stage61-polydata-lines-rendering`：让 `vtkOpenGLPolyDataMapper` 把 `vtkPolyData` 的线段 cell 展开为独立线段顶点缓冲，并在原生 OpenGL 窗口中绘制。
+- `stage62-polydata-points-rendering`：加入 vertex cell，让 `vtkPolyData` 中的独立点可以通过点顶点缓冲和 `GL_POINTS` 绘制。
+- `stage63-prop-base`：提炼 `vtkProp`，让 `vtkActor` 拥有统一的可渲染对象基类和公共 Render 入口。
+- `stage64-prop3d-base`：提炼 `vtkProp3D`，把 3D 对象共有的 transform 从 Actor 上移到三维 prop 基类。
+- `stage65-actor-visibility-pickable`：为 `vtkActor` 加入 visibility、pickable、dragable 开关，并让渲染、bounds 和拾取路径使用这些状态。
+- `stage66-prop-collection`：加入 `vtkPropCollection`，让 renderer 通过 view props 保存可渲染对象集合，同时保留 Actor 兼容接口。
+- `stage67-assembly-transform`：加入轻量 `vtkAssembly`，管理多个 `vtkProp3D` 子节点，并在 bounds 计算中体现父子 transform 累计。
+- `stage68-renderer-layering`：让 `vtkRenderer` 保存 layer，并让 render window 按 layer 顺序渲染多个 renderer。
+- `stage69-renderer-viewport`：为 `vtkRenderer` 加入归一化 viewport，并让 render window 把它换算成像素级 OpenGL viewport。
+- `stage70-multiple-renderers`：让 `vtkMiniViewer` 同时配置主 renderer 和 overlay renderer，形成多 renderer 的最小应用闭环。
+
+### Stage 71-80：CellArray、CellType、属性映射和数据对象基类
+
+- `stage71-cell-array`：加入 `vtkCellArray`，用通用可变长度 point id 列表表达 cell，并让 `vtkPolyData` 的 lines 暴露该结构。
+- `stage72-polyline-cell`：加入 polyline cell，用 `vtkCellArray` 保存多个 point id，并在 mapper 中展开为连续线段绘制。
+- `stage73-polygon-cell`：加入 polygon cell，用 `vtkCellArray` 保存多边形 point id，并在 mapper 中扇形三角化为三角形顶点。
+- `stage74-cell-types`：加入 VTK 风格 cell type 常量，并让 `vtkPolyData` 按全局 cell 插入顺序记录和查询 cell 类型。
+- `stage75-cell-data-scalar-mapping`：让 mapper 在没有点标量时使用 cell scalars，并把一个 triangle cell 的颜色复制到其生成的所有顶点。
+- `stage76-point-cell-id-mapping`：让 mapper 记录渲染顶点到原始 point id 和 cell id 的映射，先覆盖 triangle 顶点展开路径。
+- `stage77-polydata-copy-structure`：给 `vtkPolyData` 加入 `CopyStructure()`，只复制 points 和 cell 拓扑，不复制 point data / cell data。
+- `stage78-polydata-shallow-deep-copy`：给 `vtkPolyData` 加入 `ShallowCopy()` 和 `DeepCopy()`，区分属性数组共享和克隆。
+- `stage79-data-object-base`：提炼 `vtkDataObject`，让 `vtkPolyData` 拥有统一的数据对象基类和类型标识。
+- `stage80-dataset-base`：提炼 `vtkDataSet`，把点数、cell 数和 bounds 这些几何数据集公共接口放到 `vtkPolyData` 之上。
+
+### Stage 81-90：Executive、Request、Information、事件和 ReaderFactory
+
+- `stage81-executive-lite`：加入极简 `vtkExecutive`，让算法 `Update()` 先进入 executive，再由它调度内部执行。
+- `stage82-pipeline-request-object`：加入极简 `vtkPipelineRequest`，让 executive 用 `REQUEST_DATA` 表达一次数据生成请求。
+- `stage83-information-object`：加入极简 `vtkInformation`，让 request 可以携带字符串和整数形式的管线元信息。
+- `stage84-algorithm-input-vector`：让 `vtkPolyDataAlgorithm` 用输入端口向量保存多个 `vtkAlgorithmOutput` 连接，并保留旧的单输入接口。
+- `stage85-multiple-output-ports`：让 `vtkPolyDataAlgorithm` 用输出端口向量管理多个 `vtkAlgorithmOutput`，端口对象记录 producer 和 index。
+- `stage86-update-extent-lite`：加入轻量 update extent，让算法把 6 元整数范围写入 `REQUEST_DATA` 的 `vtkInformation`。
+- `stage87-progress-event`：加入 `ProgressEvent`，让算法真正执行 `RequestData()` 时通过 observer 报告 0.0 到 1.0 的进度。
+- `stage88-error-event`：加入 `ErrorEvent` / `WarningEvent` 和算法错误状态，让 reader 文件错误通过 observer 传播。
+- `stage89-pipeline-debug-trace`：让 `vtkExecutive` 可挂接 `vtkDebugLogger`，记录 request update、RequestData 执行和 cache hit。
+- `stage90-reader-factory`：加入 `vtkReaderFactory`，根据文件扩展名创建教学版 PolyData、STL 或 OBJ reader。
+
+### Stage 91-100：Scene、DPI、Timer、Graph、引用计数 trace 和总览
+
+- `stage91-scene-loader-lite`：加入轻量 `vtkSceneLoader`，把 reader factory、reader、mapper 和 renderer reset 串成最小场景加载流程。
+- `stage92-camera-bookmark`：加入 `vtkCameraBookmark`，保存和恢复相机位置、焦点、view up、投影参数和裁剪范围。
+- `stage93-render-window-size-dpi`：让 render window 显式区分逻辑窗口尺寸、framebuffer 像素尺寸和像素比例，并用 framebuffer 像素计算 renderer viewport。
+- `stage94-render-timer`：加入轻量 `vtkRenderTimer`，记录整帧 render、pipeline update 和 mapper buffer upload 的最近耗时与计数。
+- `stage95-pipeline-graph-dump`：加入 `vtkPipelineGraphDumper`，从指定算法向上游遍历 input connection，并导出节点、端口和边的文本图。
+- `stage96-object-debug-name`：给 `vtkObject` 加入 debug name，并让 pipeline graph dump 输出可读对象名。
+- `stage97-reference-count-trace`：让 `vtkObjectBase` 可挂接 `vtkDebugLogger`，记录 `Register` / `UnRegister` 后的引用计数变化。
+- `stage98-scene-serialization-lite`：加入 `vtkSceneDescription`，用极简文本保存数据文件名、actor 颜色/平移和相机状态。
+- `stage99-mini-viewer-command-line`：增强 `vtkMiniApplication`，解析 `--input`、`--scene`、`--size`、`--title` 和 `--debug`，把数据加载、场景恢复和窗口配置串起来。
+- `stage100-mini-vtk-overview`：加入 `vtkMiniVTKOverview` 和总结文档，收束 1-100 的渲染、数据模型、管线和调试/应用四条主线。
+
+## 阅读建议
+
+如果目标是学习 VTK 对 OpenGL 的封装，建议优先看：
+
+```text
+stage01-08
+stage21-30
+stage41-51
+stage58-60
+stage90-100
+```
+
+如果目标是学习 VTK pipeline，建议优先看：
+
+```text
+stage09-10
+stage31-40
+stage81-89
+stage95
+```
+
+如果目标是学习 VTK 对象系统和生命周期，建议优先看：
+
+```text
+stage11-14
+stage96-97
+```
+
+## 后续方向
+
+100 个 stage 已经形成一个教学版 VTK 骨架。继续扩展时建议按专题分支推进，而不是无限堆在同一条路线中：
+
+```text
+OpenGL 深化：纹理、FBO、离屏渲染、selection pass
+数据模型深化：image data、structured grid、unstructured grid
+管线深化：完整 information key、streaming、多输入 filter
+应用深化：多文件场景、属性面板、交互式调试视图
+```
