@@ -57,6 +57,7 @@
 - `stage41-render-state`：加入 `vtkRenderState`，保存当前帧 renderer、camera、窗口尺寸、aspect ratio 和 frame id。
 - `stage42-render-pass-chain`：加入 `vtkRenderPassChain`，让多个 render pass 可以按顺序组成一帧渲染流程。
 - `stage43-depth-buffer-selection`：在 `vtkRenderState` 中加入 depth buffer、depth test 和 depth peeling 策略选择。
+- `stage44-coordinate-system`：加入 `vtkCoordinate` 和坐标系统枚举，显式区分 world、display、normalized display 等空间。
 
 ## 阅读建议
 
