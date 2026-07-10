@@ -99,6 +99,7 @@
 - `stage83-information-object`：加入极简 `vtkInformation`，让 request 可以携带字符串和整数形式的管线元信息。
 - `stage84-algorithm-input-vector`：让 `vtkPolyDataAlgorithm` 用输入端口向量保存多个 `vtkAlgorithmOutput` 连接，并保留旧的单输入接口。
 - `stage85-multiple-output-ports`：让 `vtkPolyDataAlgorithm` 用输出端口向量管理多个 `vtkAlgorithmOutput`，端口对象记录 producer 和 index。
+- `stage86-update-extent-lite`：加入轻量 update extent，让算法把 6 元整数范围写入 `REQUEST_DATA` 的 `vtkInformation`。
 
 ## 阅读建议
 
