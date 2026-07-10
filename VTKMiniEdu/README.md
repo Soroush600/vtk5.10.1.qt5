@@ -39,6 +39,7 @@
 - `stage23-opengl-buffer-object`：加入 `vtkOpenGLBufferObject`，让 OpenGL mapper 能把 PolyData 顶点展开为可缓存的 buffer 数据。
 - `stage24-opengl-vertex-array-object`：加入 `vtkOpenGLVertexArrayObject`，记录 attribute 与 buffer 的绑定关系。
 - `stage25-shader-program`：加入 `vtkShaderProgram`，保存 shader source、attribute location 和简单 uniform。
+- `stage26-modern-polydata-mapper`：把 OpenGL state、buffer、VAO、shader 串成现代 PolyData mapper 的资源准备链路。
 
 ## 阅读建议
 
