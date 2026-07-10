@@ -97,6 +97,7 @@
 - `stage81-executive-lite`：加入极简 `vtkExecutive`，让算法 `Update()` 先进入 executive，再由它调度内部执行。
 - `stage82-pipeline-request-object`：加入极简 `vtkPipelineRequest`，让 executive 用 `REQUEST_DATA` 表达一次数据生成请求。
 - `stage83-information-object`：加入极简 `vtkInformation`，让 request 可以携带字符串和整数形式的管线元信息。
+- `stage84-algorithm-input-vector`：让 `vtkPolyDataAlgorithm` 用输入端口向量保存多个 `vtkAlgorithmOutput` 连接，并保留旧的单输入接口。
 
 ## 阅读建议
 
