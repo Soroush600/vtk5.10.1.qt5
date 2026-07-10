@@ -199,7 +199,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage196-opengl-source-reading-guide`：加入 `vtkOpenGLSourceReadingGuide`，给出 VTK 5.10.1 OpenGL 封装源码阅读顺序。
 - `stage197-pipeline-source-reading-guide`：加入 `vtkPipelineSourceReadingGuide`，给出 VTK 5.10.1 pipeline 源码阅读顺序。
 - `stage198-object-model-reading-guide`：加入 `vtkObjectModelReadingGuide`，给出 VTK 5.10.1 对象模型源码阅读顺序。
-- `stage199-minivtk-architecture-book`：汇总 MiniVTK 架构文档。
+- `stage199-minivtk-architecture-book`：加入 `vtkMiniVTKArchitectureBook`，按架构主题汇总 MiniVTK 学习路径。
 - `stage200-minivtk-final-overview`：总结 1-200 阶段，并给出后续专题方向。
 
 完成后，MiniVTK 不只是一个缩小版渲染框架，而是一个可以反向辅助阅读 VTK 5.10.1 的教学模型。
