@@ -194,6 +194,7 @@
 - `stage178-measurement-widget`：加入 `vtkMeasurementWidget`，用两个端点计算距离并同步文字标签。
 - `stage179-interaction-debug-trace`：加入 `vtkInteractionDebugTrace`，记录鼠标、键盘事件及其处理目标。
 - `stage180-interaction-overview`：加入 `vtkInteractionOverview`，总结 interactor、style、widget、representation、selection 的分层关系。
+- `stage181-module-layout-notes`：加入 `vtkModuleLayoutNotes`，整理 MiniVTK 模块边界和对应 VTK 源码目录。
 
 ## 1-100 总览
 
