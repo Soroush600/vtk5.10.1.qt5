@@ -171,7 +171,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage175-text-actor-lite`：加入 `vtkTextActor`，保存屏幕文字内容、位置、颜色和字号。
 - `stage176-corner-annotation`：加入 `vtkCornerAnnotation`，用四个 `vtkTextActor` 管理窗口四角注释文字。
 - `stage177-camera-orientation-widget`：加入 `vtkCameraOrientationWidget`，从相机提取 forward、up、right 方向供方向标记使用。
-- `stage178-measurement-widget`：加入距离测量 widget。
+- `stage178-measurement-widget`：加入 `vtkMeasurementWidget`，用两个端点计算距离并同步文字标签。
 - `stage179-interaction-debug-trace`：记录鼠标、键盘、style、widget 的事件流。
 - `stage180-interaction-overview`：总结 interactor、style、widget、representation、selection 的分层。
 
