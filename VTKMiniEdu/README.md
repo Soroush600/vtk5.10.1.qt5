@@ -110,6 +110,7 @@
 - `stage94-render-timer`：加入轻量 `vtkRenderTimer`，记录整帧 render、pipeline update 和 mapper buffer upload 的最近耗时与计数。
 - `stage95-pipeline-graph-dump`：加入 `vtkPipelineGraphDumper`，从指定算法向上游遍历 input connection，并导出节点、端口和边的文本图。
 - `stage96-object-debug-name`：给 `vtkObject` 加入 debug name，并让 pipeline graph dump 输出可读对象名。
+- `stage97-reference-count-trace`：让 `vtkObjectBase` 可挂接 `vtkDebugLogger`，记录 `Register` / `UnRegister` 后的引用计数变化。
 
 ## 阅读建议
 
