@@ -136,6 +136,7 @@
 - `stage120-opengl-debug-viewer`：加入 `vtkOpenGLDebugViewer`，输出当前 frame 的 shader、buffer、texture、pass 和资源追踪状态。
 - `stage121-image-data`：加入 `vtkImageData`，用 dimensions 和 i/j/k 标量访问表达规则体素数据。
 - `stage122-image-geometry`：为 `vtkImageData` 加入 origin、spacing、按 i/j/k 计算点坐标和 bounds。
+- `stage123-image-slice-mapper`：加入轻量 `vtkImageSliceMapper`，从 `vtkImageData` 提取 Z 向二维切片的角点、bounds 和标量范围。
 
 ## 1-100 总览
 
