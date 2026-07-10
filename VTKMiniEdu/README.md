@@ -133,6 +133,7 @@
 - `stage117-gpu-resource-lifecycle`：扩展 `vtkGPUResourceManager`，统一追踪并释放 VBO、VAO、texture、shader cache 和 FBO。
 - `stage118-mapper-resource-release`：让 `vtkOpenGLPolyDataMapper` 在输入变化或显式释放时清空 VBO、VAO、映射缓存和 build time。
 - `stage119-opengl-backend-summary`：加入 `vtkOpenGLBackendSummary`，用中文对象/关系列表梳理 MiniVTK OpenGL 后端结构。
+- `stage120-opengl-debug-viewer`：加入 `vtkOpenGLDebugViewer`，输出当前 frame 的 shader、buffer、texture、pass 和资源追踪状态。
 
 ## 1-100 总览
 
