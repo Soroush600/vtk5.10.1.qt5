@@ -135,7 +135,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage146-source-filter-sink`：按输入连接和输出端口数量识别 source、filter、sink 三类 pipeline 节点角色。
 - `stage147-multi-input-filter`：加入 `vtkTwoInputPolyDataFilter`，展示一个 filter 如何读取两个 input port 的上游输出。
 - `stage148-append-polydata`：加入 `vtkAppendPolyData`，合并两个输入的点和三角形，并处理第二个输入的 point id 偏移。
-- `stage149-pass-through-filter`：加入 `vtkPassThroughFilter`，用于观察 pipeline 调度而不改变数据。
+- `stage149-pass-through-filter`：加入 `vtkPassThroughFilter`，用不改变几何的 filter 观察 pipeline 执行和 cache hit。
 - `stage150-streaming-extent`：加入分块请求概念，用 update extent 表达局部数据需求。
 - `stage151-image-streaming`：让 ImageData source 支持按 extent 分块生成。
 - `stage152-abort-execute`：加入中断执行标志，让长流程可以被取消。
