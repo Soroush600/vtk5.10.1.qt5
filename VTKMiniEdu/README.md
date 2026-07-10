@@ -114,6 +114,7 @@
 - `stage98-scene-serialization-lite`：加入 `vtkSceneDescription`，用极简文本保存数据文件名、actor 颜色/平移和相机状态。
 - `stage99-mini-viewer-command-line`：增强 `vtkMiniApplication`，解析 `--input`、`--scene`、`--size`、`--title` 和 `--debug`，把数据加载、场景恢复和窗口配置串起来。
 - `stage100-mini-vtk-overview`：加入 `vtkMiniVTKOverview` 和总结文档，收束 1-100 的渲染、数据模型、管线和调试/应用四条主线。
+- `stage101-texture-object`：加入 `vtkTextureObject`，封装教学版 2D texture 句柄、尺寸、上传时间和资源释放入口。
 
 ## 1-100 总览
 
