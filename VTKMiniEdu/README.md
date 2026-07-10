@@ -117,6 +117,7 @@
 - `stage101-texture-object`：加入 `vtkTextureObject`，封装教学版 2D texture 句柄、尺寸、上传时间和资源释放入口。
 - `stage102-texture-mapping`：加入 point texture coordinates，让 OpenGL mapper 展开 `tcoordMC` 并关联 `vtkTextureObject`。
 - `stage103-shader-replacement-lite`：加入轻量 shader replacement，让默认 shader 模板可以通过 `//VTK::...::Impl` 标记插入或替换代码。
+- `stage104-uniform-manager`：加入 `vtkUniformManager`，集中保存并应用颜色、灯光、纹理开关和相机矩阵等 shader uniform。
 
 ## 1-100 总览
 
