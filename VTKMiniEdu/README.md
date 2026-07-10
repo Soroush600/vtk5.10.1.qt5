@@ -211,6 +211,7 @@
 - `stage195-vtk-source-map`：加入 `vtkSourceMap`，建立 MiniVTK 关键类到 VTK 5.10.1 源码文件的映射。
 - `stage196-opengl-source-reading-guide`：加入 `vtkOpenGLSourceReadingGuide`，给出 VTK 5.10.1 OpenGL 封装源码阅读顺序。
 - `stage197-pipeline-source-reading-guide`：加入 `vtkPipelineSourceReadingGuide`，给出 VTK 5.10.1 pipeline 源码阅读顺序。
+- `stage198-object-model-reading-guide`：加入 `vtkObjectModelReadingGuide`，给出 VTK 5.10.1 对象模型源码阅读顺序。
 
 ## 1-100 总览
 
