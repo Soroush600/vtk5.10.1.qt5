@@ -91,6 +91,7 @@
 - `stage75-cell-data-scalar-mapping`：让 mapper 在没有点标量时使用 cell scalars，并把一个 triangle cell 的颜色复制到其生成的所有顶点。
 - `stage76-point-cell-id-mapping`：让 mapper 记录渲染顶点到原始 point id 和 cell id 的映射，先覆盖 triangle 顶点展开路径。
 - `stage77-polydata-copy-structure`：给 `vtkPolyData` 加入 `CopyStructure()`，只复制 points 和 cell 拓扑，不复制 point data / cell data。
+- `stage78-polydata-shallow-deep-copy`：给 `vtkPolyData` 加入 `ShallowCopy()` 和 `DeepCopy()`，区分属性数组共享和克隆。
 
 ## 阅读建议
 
