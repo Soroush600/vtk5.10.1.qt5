@@ -213,6 +213,7 @@
 - `stage197-pipeline-source-reading-guide`：加入 `vtkPipelineSourceReadingGuide`，给出 VTK 5.10.1 pipeline 源码阅读顺序。
 - `stage198-object-model-reading-guide`：加入 `vtkObjectModelReadingGuide`，给出 VTK 5.10.1 对象模型源码阅读顺序。
 - `stage199-minivtk-architecture-book`：加入 `vtkMiniVTKArchitectureBook`，按架构主题汇总 MiniVTK 学习路径。
+- `stage200-minivtk-final-overview`：加入 `vtkMiniVTKFinalOverview`，总结 1-200 阶段并给出后续专题方向。
 
 ## 1-100 总览
 
