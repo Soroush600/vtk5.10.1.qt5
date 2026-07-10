@@ -151,6 +151,7 @@
 - `stage135-field-data`：加入轻量 `vtkFieldData`，让 `vtkDataObject` 保存不绑定具体 point/cell 的非几何属性数组。
 - `stage136-data-array-types`：扩展 `vtkDataArray` 具体类型，加入 int、double、unsigned char 三种数组并保留统一组件访问接口。
 - `stage137-typed-array-dispatch`：加入教学版 `vtkTypedArrayDispatcher`，把 `vtkDataArray*` 分派到 float、double、int、unsigned char 类型化 worker。
+- `stage138-dataset-bounds-cache`：为 `vtkPolyData` 和 `vtkUnstructuredGrid` 加入 bounds 缓存、构建时间和 `Modified()` 失效策略。
 
 ## 1-100 总览
 
