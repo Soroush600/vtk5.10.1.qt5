@@ -116,6 +116,7 @@
 - `stage100-mini-vtk-overview`：加入 `vtkMiniVTKOverview` 和总结文档，收束 1-100 的渲染、数据模型、管线和调试/应用四条主线。
 - `stage101-texture-object`：加入 `vtkTextureObject`，封装教学版 2D texture 句柄、尺寸、上传时间和资源释放入口。
 - `stage102-texture-mapping`：加入 point texture coordinates，让 OpenGL mapper 展开 `tcoordMC` 并关联 `vtkTextureObject`。
+- `stage103-shader-replacement-lite`：加入轻量 shader replacement，让默认 shader 模板可以通过 `//VTK::...::Impl` 标记插入或替换代码。
 
 ## 1-100 总览
 
