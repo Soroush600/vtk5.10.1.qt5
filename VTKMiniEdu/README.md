@@ -148,6 +148,7 @@
 - `stage132-cell-locator-lite`：加入轻量 `vtkCellLocator`，为 `vtkUnstructuredGrid` 的 cell 缓存 bounds 并按点做候选 cell 查找。
 - `stage133-point-locator-lite`：加入轻量 `vtkPointLocator`，缓存 `vtkUnstructuredGrid` 点坐标并用线性扫描支持最近点查找。
 - `stage134-dataset-attributes`：强化 `vtkDataSetAttributes`，统一 point data 和 cell data 的数组访问、名字查询、删除数组和 active attribute 角色复制。
+- `stage135-field-data`：加入轻量 `vtkFieldData`，让 `vtkDataObject` 保存不绑定具体 point/cell 的非几何属性数组。
 
 ## 1-100 总览
 
