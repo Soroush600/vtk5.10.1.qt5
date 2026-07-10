@@ -192,6 +192,7 @@
 - `stage176-corner-annotation`：加入 `vtkCornerAnnotation`，用四个 `vtkTextActor` 管理窗口四角注释文字。
 - `stage177-camera-orientation-widget`：加入 `vtkCameraOrientationWidget`，从相机提取 forward、up、right 方向供方向标记使用。
 - `stage178-measurement-widget`：加入 `vtkMeasurementWidget`，用两个端点计算距离并同步文字标签。
+- `stage179-interaction-debug-trace`：加入 `vtkInteractionDebugTrace`，记录鼠标、键盘事件及其处理目标。
 
 ## 1-100 总览
 
