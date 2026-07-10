@@ -56,6 +56,7 @@
 - `stage40-mini-viewer-framework`：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
 - `stage41-render-state`：加入 `vtkRenderState`，保存当前帧 renderer、camera、窗口尺寸、aspect ratio 和 frame id。
 - `stage42-render-pass-chain`：加入 `vtkRenderPassChain`，让多个 render pass 可以按顺序组成一帧渲染流程。
+- `stage43-depth-buffer-selection`：在 `vtkRenderState` 中加入 depth buffer、depth test 和 depth peeling 策略选择。
 
 ## 阅读建议
 
