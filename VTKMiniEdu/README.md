@@ -69,6 +69,7 @@
 - `stage53-triangle-filter`：加入 `vtkTriangleFilter`，并支持把 quad cell 拆成两个 triangle。
 - `stage54-elevation-filter`：加入 `vtkElevationFilter`，根据点在方向线上的投影生成点标量。
 - `stage55-contour-filter-lite`：加入轻量 `vtkContourFilter`，从三角形点标量中插值生成等值线段。
+- `stage56-clip-polydata-lite`：加入轻量 `vtkClipPolyData`，按平面正侧保留或丢弃三角形。
 
 ## 阅读建议
 
