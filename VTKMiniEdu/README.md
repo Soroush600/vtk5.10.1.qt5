@@ -122,6 +122,7 @@
 - `stage106-framebuffer-object`：加入 `vtkOpenGLFramebufferObject`，封装教学版 FBO 句柄、color texture、depth attachment、绑定和释放状态。
 - `stage107-offscreen-render`：加入 `vtkOffscreenRenderTarget`，组合 color texture 和 FBO，表达离屏渲染一帧的 begin/end 生命周期。
 - `stage108-render-to-image`：加入 `vtkImageBuffer`，让离屏目标可以把 color texture 的 RGBA 像素读回为内存图像。
+- `stage109-depth-texture`：加入 depth texture 附件，让离屏目标可以保存并读回单分量深度图像。
 
 ## 1-100 总览
 
