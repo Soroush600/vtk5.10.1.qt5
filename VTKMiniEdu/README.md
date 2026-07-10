@@ -109,6 +109,7 @@
 - `stage93-render-window-size-dpi`：让 render window 显式区分逻辑窗口尺寸、framebuffer 像素尺寸和像素比例，并用 framebuffer 像素计算 renderer viewport。
 - `stage94-render-timer`：加入轻量 `vtkRenderTimer`，记录整帧 render、pipeline update 和 mapper buffer upload 的最近耗时与计数。
 - `stage95-pipeline-graph-dump`：加入 `vtkPipelineGraphDumper`，从指定算法向上游遍历 input connection，并导出节点、端口和边的文本图。
+- `stage96-object-debug-name`：给 `vtkObject` 加入 debug name，并让 pipeline graph dump 输出可读对象名。
 
 ## 阅读建议
 
