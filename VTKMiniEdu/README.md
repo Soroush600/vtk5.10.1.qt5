@@ -71,6 +71,7 @@
 - `stage55-contour-filter-lite`：加入轻量 `vtkContourFilter`，从三角形点标量中插值生成等值线段。
 - `stage56-clip-polydata-lite`：加入轻量 `vtkClipPolyData`，按平面正侧保留或丢弃三角形。
 - `stage57-plane-implicit-function`：加入 `vtkImplicitFunction` 和 `vtkPlane`，让 clip filter 使用隐函数分类点。
+- `stage58-gpu-resource-manager`：加入 `vtkGPUResourceManager`，集中管理 buffer 上传时间戳和统一释放。
 
 ## 阅读建议
 
