@@ -179,6 +179,7 @@
 - `stage163-hardware-pick-result`：加入 `vtkHardwarePickResult`，把 `vtkHardwareSelector` 的 selected id 和屏幕坐标封装成独立结果对象。
 - `stage164-selection-node`：加入 `vtkSelectionNode`，用 field type、content type 和 id 列表表达 actor、cell 或 point 选择。
 - `stage165-selection-object`：加入 `vtkSelection`，用节点集合保存一次选择操作中的多个 `vtkSelectionNode`。
+- `stage166-highlight-mapper`：让 `vtkPolyDataMapper` 接收 `vtkSelection`，保存 cell/point 级高亮 id 列表并支持查询。
 
 ## 1-100 总览
 
