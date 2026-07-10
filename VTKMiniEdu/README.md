@@ -74,6 +74,7 @@
 - `stage58-gpu-resource-manager`：加入 `vtkGPUResourceManager`，集中管理 buffer 上传时间戳和统一释放。
 - `stage59-debug-logger`：加入 `vtkDebugLogger`，按分类记录教学版渲染、资源和管线事件。
 - `stage60-mini-application-shell`：加入 `vtkMiniApplication`，把 viewer、窗口配置、输入文件和 logger 收束成应用入口。
+- `stage61-polydata-lines-rendering`：让 `vtkOpenGLPolyDataMapper` 把 `vtkPolyData` 的线段 cell 展开为独立线段顶点缓冲，并在原生 OpenGL 窗口中绘制。
 
 ## 阅读建议
 
