@@ -197,6 +197,7 @@
 - `stage181-module-layout-notes`：加入 `vtkModuleLayoutNotes`，整理 MiniVTK 模块边界和对应 VTK 源码目录。
 - `stage182-class-hierarchy-dumper`：加入 `vtkClassHierarchyDumper`，手工登记并输出 MiniVTK 类继承关系。
 - `stage183-object-registry`：加入 `vtkObjectRegistry`，运行时登记对象指针并按类统计。
+- `stage184-live-object-report`：加入 `vtkLiveObjectReport`，根据对象注册表输出存活对象数量、分类统计和残留警告。
 
 ## 1-100 总览
 
