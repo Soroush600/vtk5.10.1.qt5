@@ -116,7 +116,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage134-dataset-attributes`：强化 `vtkDataSetAttributes`，统一 point data 和 cell data 的数组访问、名字查询、删除数组和 active attribute 角色复制。
 - `stage135-field-data`：加入轻量 `vtkFieldData`，让 `vtkDataObject` 保存不绑定具体 point/cell 的非几何属性数组。
 - `stage136-data-array-types`：扩展 `vtkDataArray` 具体类型，加入 int、double、unsigned char 三种数组并保留统一组件访问接口。
-- `stage137-typed-array-dispatch`：加入教学版数组分派，解释 VTK 模板/宏分派思想。
+- `stage137-typed-array-dispatch`：加入教学版 `vtkTypedArrayDispatcher`，把 `vtkDataArray*` 分派到 float、double、int、unsigned char 类型化 worker。
 - `stage138-dataset-bounds-cache`：为 DataSet 加入 bounds 缓存和失效策略。
 - `stage139-dataset-copy-summary`：总结数据结构复制、浅拷贝、深拷贝和结构拷贝语义。
 - `stage140-dataset-overview`：形成数据集体系总览，连接 DataObject、DataSet、PolyData、ImageData、UnstructuredGrid。
