@@ -34,6 +34,7 @@
 - `stage18-clipping-range`：加入相机裁剪范围，并传递给 `gluPerspective`。
 - `stage19-view-angle`：加入相机 ViewAngle，并让 `ResetCamera()` 和投影矩阵使用它。
 - `stage20-parallel-projection`：加入平行投影模式，并在 `glOrtho` 和 `gluPerspective` 间切换。
+- `stage21-render-backend-abstraction`：拆出 `vtkMapper` 和 `vtkOpenGLPolyDataMapper`，开始区分公共 Mapper API 与 OpenGL 后端实现。
 
 ## 阅读建议
 
