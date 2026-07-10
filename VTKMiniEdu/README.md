@@ -62,6 +62,7 @@
 - `stage46-camera-pick-ray`：让 `vtkCamera` 根据 display 坐标生成世界空间拾取射线。
 - `stage47-interactor-event-router`：加入 `vtkInteractorEventRouter`，把 Win32 鼠标消息路由到 interactor style。
 - `stage48-widget-base`：加入 `vtkWidget` 基类，让 widget 可以优先处理并消费交互事件。
+- `stage49-box-widget-lite`：加入轻量 `vtkBoxWidget`，保存 bounds 并响应左键拖拽位移。
 
 ## 阅读建议
 
