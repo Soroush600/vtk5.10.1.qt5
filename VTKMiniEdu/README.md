@@ -142,6 +142,7 @@
 - `stage126-structured-grid-cell-query`：为 `vtkStructuredGrid` 加入 cell id、cell 角点 point id 和 point 到相邻 cell 的查询。
 - `stage127-rectilinear-grid`：加入轻量 `vtkRectilinearGrid`，用规则 i/j/k 拓扑和 X/Y/Z 三个一维坐标数组表达非均匀坐标轴网格。
 - `stage128-unstructured-grid`：加入轻量 `vtkUnstructuredGrid`，用显式点数组和显式 cell 类型/point id 列表表达非结构网格骨架。
+- `stage129-tetra-cell`：加入轻量 `vtkTetra`，提供四面体点访问、bounds、中心点和体积计算。
 
 ## 1-100 总览
 
