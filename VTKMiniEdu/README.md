@@ -51,12 +51,12 @@
 - `stage35-polydata-reader`：读取一个极简教学版 PolyData 文本文件。
 - `stage36-stl-reader`：读取 ASCII STL 三角面片模型。
 - `stage37-obj-reader-lite`：读取 OBJ 中最基础的 `v` 和 `f` 面片。
+- `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
 
 ## 后续规划
 
-38 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
+39 到 40 计划继续保持每个 stage 独立目录、文档中文、源码教学优先的原则：
 
-- `stage38-polydata-writer`：把 `vtkPolyData` 写回极简教学文本格式。
 - `stage39-selection-highlight`：把 picking 结果转成可见的 Actor 级高亮。
 - `stage40-mini-viewer-framework`：把 reader、filter、mapper、actor、renderer、render window、interactor 串成一个最小模型查看器框架。
 
