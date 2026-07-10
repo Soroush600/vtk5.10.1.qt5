@@ -119,6 +119,7 @@
 - `stage103-shader-replacement-lite`：加入轻量 shader replacement，让默认 shader 模板可以通过 `//VTK::...::Impl` 标记插入或替换代码。
 - `stage104-uniform-manager`：加入 `vtkUniformManager`，集中保存并应用颜色、灯光、纹理开关和相机矩阵等 shader uniform。
 - `stage105-opengl-error-check`：加入 `vtkOpenGLErrorChecker`，统一记录 OpenGL 后端错误码、操作名和调试日志。
+- `stage106-framebuffer-object`：加入 `vtkOpenGLFramebufferObject`，封装教学版 FBO 句柄、color texture、depth attachment、绑定和释放状态。
 
 ## 1-100 总览
 
