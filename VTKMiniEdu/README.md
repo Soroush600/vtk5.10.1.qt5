@@ -147,6 +147,7 @@
 - `stage131-generic-cell`：加入轻量 `vtkGenericCell`，用统一接口拷贝并访问 tetra/hexahedron 的 cell 类型、点、bounds 和中心点。
 - `stage132-cell-locator-lite`：加入轻量 `vtkCellLocator`，为 `vtkUnstructuredGrid` 的 cell 缓存 bounds 并按点做候选 cell 查找。
 - `stage133-point-locator-lite`：加入轻量 `vtkPointLocator`，缓存 `vtkUnstructuredGrid` 点坐标并用线性扫描支持最近点查找。
+- `stage134-dataset-attributes`：强化 `vtkDataSetAttributes`，统一 point data 和 cell data 的数组访问、名字查询、删除数组和 active attribute 角色复制。
 
 ## 1-100 总览
 
