@@ -113,6 +113,27 @@
 - `stage97-reference-count-trace`：让 `vtkObjectBase` 可挂接 `vtkDebugLogger`，记录 `Register` / `UnRegister` 后的引用计数变化。
 - `stage98-scene-serialization-lite`：加入 `vtkSceneDescription`，用极简文本保存数据文件名、actor 颜色/平移和相机状态。
 - `stage99-mini-viewer-command-line`：增强 `vtkMiniApplication`，解析 `--input`、`--scene`、`--size`、`--title` 和 `--debug`，把数据加载、场景恢复和窗口配置串起来。
+- `stage100-mini-vtk-overview`：加入 `vtkMiniVTKOverview` 和总结文档，收束 1-100 的渲染、数据模型、管线和调试/应用四条主线。
+
+## 1-100 总览
+
+这 100 个 stage 可以按四条主线回看：
+
+```text
+渲染主线：RenderWindow -> Renderer -> Prop/Actor -> Mapper -> OpenGL
+数据主线：PolyData -> CellArray -> DataArray -> DataObject/DataSet
+管线主线：Algorithm -> Executive -> Request -> Information -> Port
+应用调试：Logger -> Timer -> Graph Dump -> Scene -> MiniApplication
+```
+
+如果目标是学习 VTK 对 OpenGL 的封装，建议重点阅读：
+
+```text
+stage21-30   OpenGL 后端抽象、state、buffer、VAO、shader、render pass
+stage41-51   render state、viewport、坐标转换、交互事件和 widget
+stage58-60   GPU 资源管理、debug logger、application shell
+stage90-100  reader/scene/application/debug 的收束闭环
+```
 
 ## 阅读建议
 
