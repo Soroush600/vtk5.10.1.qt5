@@ -94,6 +94,7 @@
 - `stage78-polydata-shallow-deep-copy`：给 `vtkPolyData` 加入 `ShallowCopy()` 和 `DeepCopy()`，区分属性数组共享和克隆。
 - `stage79-data-object-base`：提炼 `vtkDataObject`，让 `vtkPolyData` 拥有统一的数据对象基类和类型标识。
 - `stage80-dataset-base`：提炼 `vtkDataSet`，把点数、cell 数和 bounds 这些几何数据集公共接口放到 `vtkPolyData` 之上。
+- `stage81-executive-lite`：加入极简 `vtkExecutive`，让算法 `Update()` 先进入 executive，再由它调度内部执行。
 
 ## 阅读建议
 
