@@ -43,6 +43,7 @@
 - `stage27-shader-lighting`：加入 normal buffer、`normalMC` attribute 和灯光 uniform，建立 shader 光照数据通路。
 - `stage28-gpu-resource-mtime`：让 PolyData MTime 驱动 mapper 的 GPU 资源缓存重建判断。
 - `stage29-camera-matrix`：让 `vtkCamera` 显式生成 view/projection/composite matrix，并传入 shader uniform。
+- `stage30-render-pass-lite`：加入最小 `vtkRenderPass`，让 Renderer 的 Actor 渲染循环可以由 pass 接管。
 
 ## 阅读建议
 
