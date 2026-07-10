@@ -158,7 +158,7 @@ stage181-200  应用框架、调试工具和源码阅读闭环
 - `stage162-frustum-selection`：加入 `vtkSelectionFrustum`，把标准化屏幕矩形和 near/far 深度转换为 8 个选择视锥角点。
 - `stage163-hardware-pick-result`：加入 `vtkHardwarePickResult`，把 `vtkHardwareSelector` 的 selected id 和屏幕坐标封装成独立结果对象。
 - `stage164-selection-node`：加入 `vtkSelectionNode`，用 field type、content type 和 id 列表表达 actor、cell 或 point 选择。
-- `stage165-selection-object`：加入 `vtkSelection`，保存多个选择节点。
+- `stage165-selection-object`：加入 `vtkSelection`，用节点集合保存一次选择操作中的多个 `vtkSelectionNode`。
 - `stage166-highlight-mapper`：支持按 cell 或 point 高亮，而不仅是 Actor 级高亮。
 - `stage167-rubber-band-interactor-style`：加入橡皮筋框选交互风格。
 - `stage168-trackball-actor-style`：加入拖动 Actor 的交互风格。
