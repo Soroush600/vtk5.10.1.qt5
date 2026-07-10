@@ -1,0 +1,133 @@
+#pragma once
+
+#include "vtkOpenGLBufferObject.h"
+#include "vtkOpenGLState.h"
+#include "vtkOpenGLVertexArrayObject.h"
+#include "vtkPolyDataMapper.h"
+#include "vtkShaderProgram.h"
+
+#include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <GL/gl.h>
+#endif
+
+class vtkOpenGLPolyDataMapper : public vtkPolyDataMapper
+{
+public:
+  bool IsA(const char* typeName) const
+  {
+    return this->StringEquals(typeName, "vtkOpenGLPolyDataMapper") ||
+      this->vtkPolyDataMapper::IsA(typeName);
+  }
+
+  void Render(vtkProperty* property)
+  {
+#ifdef _WIN32
+    this->Update();
+    if (!this->Input)
+    {
+      return;
+    }
+
+    this->State.ApplyProperty(property);
+    this->BuildBufferObjects();
+
+    glBegin(GL_TRIANGLES);
+    for (int i = 0; i < this->Input->GetNumberOfTriangles(); ++i)
+    {
+      const std::array<int, 3>& tri = this->Input->GetTriangle(i);
+      for (int j = 0; j < 3; ++j)
+      {
+        const vtkVec3 p = this->Input->GetPoint(tri[static_cast<size_t>(j)]);
+        vtkVec3 n = vtkNormalize(p);
+        if (this->Input->GetNumberOfPointNormals() == this->Input->GetNumberOfPoints())
+        {
+          n = this->Input->GetPointNormal(tri[static_cast<size_t>(j)]);
+        }
+        glNormal3d(n.x, n.y, n.z);
+        glVertex3d(p.x, p.y, p.z);
+      }
+    }
+    glEnd();
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+#else
+    vtkPolyDataMapper::Render(property);
+#endif
+  }
+
+  vtkOpenGLState* GetState() { return &this->State; }
+  vtkOpenGLBufferObject* GetVertexBuffer() { return &this->VertexBuffer; }
+  vtkOpenGLVertexArrayObject* GetVertexArrayObject() { return &this->VertexArrayObject; }
+
+  void BuildBufferObjects()
+  {
+    this->Update();
+    if (!this->Input)
+    {
+      this->VertexBuffer.Release();
+      return;
+    }
+
+    std::vector<double> vertices;
+    vertices.reserve(static_cast<size_t>(this->Input->GetNumberOfTriangles() * 9));
+    for (int i = 0; i < this->Input->GetNumberOfTriangles(); ++i)
+    {
+      const std::array<int, 3>& tri = this->Input->GetTriangle(i);
+      for (int j = 0; j < 3; ++j)
+      {
+        const vtkVec3 p = this->Input->GetPoint(tri[static_cast<size_t>(j)]);
+        vertices.push_back(p.x);
+        vertices.push_back(p.y);
+        vertices.push_back(p.z);
+      }
+    }
+
+    if (vertices.empty())
+    {
+      this->VertexBuffer.Release();
+      return;
+    }
+    this->VertexBuffer.Upload(&vertices[0], static_cast<int>(vertices.size() / 3), 3);
+  }
+
+  void BindVertexArray()
+  {
+    this->BuildBufferObjects();
+    this->BuildShaderProgram();
+    this->VertexArrayObject.Bind();
+    this->VertexArrayObject.AddAttributeArray("vertexMC", &this->VertexBuffer, 3);
+    this->Shader.GetAttributeLocation("vertexMC");
+  }
+
+  vtkShaderProgram* GetShaderProgram() { return &this->Shader; }
+
+  void BuildShaderProgram()
+  {
+    if (this->Shader.GetLinked())
+    {
+      return;
+    }
+    this->Shader.SetVertexShaderSource(
+      "attribute vec3 vertexMC;\n"
+      "void main()\n"
+      "{\n"
+      "  gl_Position = vec4(vertexMC, 1.0);\n"
+      "}\n");
+    this->Shader.SetFragmentShaderSource(
+      "uniform vec3 diffuseColor;\n"
+      "void main()\n"
+      "{\n"
+      "  gl_FragColor = vec4(diffuseColor, 1.0);\n"
+      "}\n");
+    this->Shader.CompileAndLink();
+    this->Shader.GetAttributeLocation("vertexMC");
+  }
+
+private:
+  vtkOpenGLState State;
+  vtkOpenGLBufferObject VertexBuffer;
+  vtkOpenGLVertexArrayObject VertexArrayObject;
+  vtkShaderProgram Shader;
+};
