@@ -111,6 +111,7 @@
 - `stage95-pipeline-graph-dump`：加入 `vtkPipelineGraphDumper`，从指定算法向上游遍历 input connection，并导出节点、端口和边的文本图。
 - `stage96-object-debug-name`：给 `vtkObject` 加入 debug name，并让 pipeline graph dump 输出可读对象名。
 - `stage97-reference-count-trace`：让 `vtkObjectBase` 可挂接 `vtkDebugLogger`，记录 `Register` / `UnRegister` 后的引用计数变化。
+- `stage98-scene-serialization-lite`：加入 `vtkSceneDescription`，用极简文本保存数据文件名、actor 颜色/平移和相机状态。
 
 ## 阅读建议
 
