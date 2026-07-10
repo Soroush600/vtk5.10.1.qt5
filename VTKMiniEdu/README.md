@@ -135,6 +135,12 @@ stage58-60   GPU 资源管理、debug logger、application shell
 stage90-100  reader/scene/application/debug 的收束闭环
 ```
 
+## 路线图文档
+
+- `docs/20-stage-roadmap.md`：早期 20/40 阶段历史规划。
+- `docs/100-stage-roadmap.md`：当前已完成的 1-100 阶段完整路线。
+- `docs/200-stage-roadmap.md`：后续 101-200 阶段讨论规划，重点深化 OpenGL、数据集、pipeline、交互和源码阅读工具。
+
 ## 阅读建议
 
 每个 stage 都包含：

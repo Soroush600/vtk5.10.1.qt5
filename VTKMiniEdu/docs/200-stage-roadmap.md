@@ -1,0 +1,270 @@
+# MiniVTK 200 阶段学习路线
+
+## 定位
+
+`stage01-100` 已经形成一个教学版 VTK 骨架：原生 OpenGL 窗口、Renderer/Actor/Mapper、基础数据模型、基础 pipeline、对象系统、事件机制、reader、scene 和调试工具。
+
+如果继续推进到 `stage200`，目标不应该是复刻完整 VTK，而是进入第二卷：
+
+```text
+从“能看懂基础 3D 显示链路”
+推进到“能借 MiniVTK 反向阅读 VTK 5.10.1 核心源码”
+```
+
+`stage101-200` 的核心任务是深化五条主线：
+
+```text
+OpenGL 渲染后端
+数据集体系
+Pipeline / Executive
+交互、拾取和 Widget
+应用调试与源码阅读工具
+```
+
+## 设计原则
+
+继续保持 `VTKMiniEdu` 的原始约束：
+
+```text
+源码少 > 功能完整
+每个 stage 只新增一个主要概念
+每个 stage 独立目录，不共享源码
+文档统一使用中文
+类名、函数名和文件名尽量接近 VTK
+内部实现允许为了教学目的大幅简化
+优先解释 VTK 为什么这样封装，而不是追求完整功能
+```
+
+`stage101-200` 仍然不追求：
+
+```text
+完整 VTK 模块系统
+完整跨平台窗口系统
+完整文件格式支持
+完整 OpenGL 后端
+完整数值算法库
+```
+
+它追求的是一个源码量可控的研究模型。
+
+## 总体分段
+
+```text
+stage101-120  OpenGL 渲染深化
+stage121-140  数据集体系深化
+stage141-160  Pipeline / Executive 深化
+stage161-180  交互、拾取和 Widget 深化
+stage181-200  应用框架、调试工具和源码阅读闭环
+```
+
+推荐实施优先级：
+
+```text
+第一优先级：stage101-120  OpenGL 深化
+第二优先级：stage141-160  Pipeline 深化
+第三优先级：stage121-140  数据集深化
+第四优先级：stage161-180  交互 Widget
+第五优先级：stage181-200  阅读工具和总结
+```
+
+原因是本项目的核心目标是学习 VTK 对 OpenGL 的封装方法，所以第二卷应先强化渲染后端。
+
+## Stage 101-120：OpenGL 渲染深化
+
+这一段聚焦 VTK 如何把 OpenGL 对象、状态、shader、framebuffer 和 render pass 包装成可管理的后端。
+
+- `stage101-texture-object`：加入 `vtkTextureObject`，封装 2D texture 的创建、绑定、上传和释放。
+- `stage102-texture-mapping`：让 `vtkPolyData` 支持纹理坐标，并让 mapper 把纹理采样接入 shader。
+- `stage103-shader-replacement-lite`：加入轻量 shader replacement 机制，模拟 VTK 在默认 shader 中插入用户代码片段。
+- `stage104-uniform-manager`：加入 `vtkUniformManager`，集中管理 matrix、color、light、texture 等 uniform 设置。
+- `stage105-opengl-error-check`：加入 OpenGL error 检查和错误日志，帮助定位后端状态错误。
+- `stage106-framebuffer-object`：加入 `vtkOpenGLFramebufferObject`，封装 FBO 创建、绑定、附件和释放。
+- `stage107-offscreen-render`：让 render window 支持离屏渲染一帧，不依赖窗口前台显示。
+- `stage108-render-to-image`：把 framebuffer 颜色缓冲读回 CPU，形成最小图像结果。
+- `stage109-depth-texture`：加入深度纹理附件，让渲染结果可以保留深度信息。
+- `stage110-selection-pass`：加入颜色编码 selection pass，用不同颜色 id 表达不同 Actor。
+- `stage111-hardware-selector-lite`：加入轻量 `vtkHardwareSelector`，封装选择 pass、颜色解码和选择结果。
+- `stage112-translucent-pass`：把半透明对象渲染拆到独立 pass，区分 opaque 和 translucent。
+- `stage113-alpha-blend-state`：在 `vtkOpenGLState` 中加入 blend 状态缓存，管理 alpha blending。
+- `stage114-depth-peeling-lite`：加入教学版 depth peeling 流程，解释透明排序为什么需要多 pass。
+- `stage115-render-pass-categories`：把 pass 分成 opaque、translucent、overlay 等类别。
+- `stage116-shader-cache`：加入 shader program 缓存，避免重复编译同一组 shader。
+- `stage117-gpu-resource-lifecycle`：整理 VAO、VBO、texture、shader、FBO 的生命周期和释放路径。
+- `stage118-mapper-resource-release`：让 mapper 在输入数据变化或窗口释放时主动释放 GPU 资源。
+- `stage119-opengl-backend-summary`：加入总结类和文档，梳理 OpenGL 后端对象之间的关系。
+- `stage120-opengl-debug-viewer`：加入渲染资源调试输出，显示当前 frame 使用的 shader、buffer、texture 和 pass。
+
+完成后，MiniVTK 的 OpenGL 层会更接近 VTK `Rendering/OpenGL` 的缩小模型。
+
+## Stage 121-140：数据集体系深化
+
+这一段把 `vtkPolyData` 扩展为更完整的 VTK 数据集视角。
+
+- `stage121-image-data`：加入 `vtkImageData`，表达规则体素数据。
+- `stage122-image-geometry`：为 ImageData 加入 dimensions、spacing、origin 和 bounds。
+- `stage123-image-slice-mapper`：加入轻量 image slice mapper，显示二维切片。
+- `stage124-image-color-mapping`：让 ImageData 支持灰度和 lookup table 映射。
+- `stage125-structured-grid`：加入 `vtkStructuredGrid`，表达结构化点集。
+- `stage126-structured-grid-cell-query`：支持结构网格 cell 查询和点 id 到 cell 的映射。
+- `stage127-rectilinear-grid`：加入 `vtkRectilinearGrid`，表达非均匀坐标轴网格。
+- `stage128-unstructured-grid`：加入 `vtkUnstructuredGrid` 骨架，保存点和任意 cell。
+- `stage129-tetra-cell`：加入四面体 cell 类型和基础几何访问。
+- `stage130-hexahedron-cell`：加入六面体 cell 类型和基础几何访问。
+- `stage131-generic-cell`：加入 `vtkGenericCell`，用统一接口访问不同 cell 类型。
+- `stage132-cell-locator-lite`：加入简单 cell locator，用 bounds 加速 cell 查找。
+- `stage133-point-locator-lite`：加入简单 point locator，支持最近点查找。
+- `stage134-dataset-attributes`：统一 point data、cell data 和 field data 的访问方式。
+- `stage135-field-data`：加入 `vtkFieldData`，保存非几何属性数组。
+- `stage136-data-array-types`：扩展 `vtkDataArray` 类型，加入 int、double、unsigned char 数组。
+- `stage137-typed-array-dispatch`：加入教学版数组分派，解释 VTK 模板/宏分派思想。
+- `stage138-dataset-bounds-cache`：为 DataSet 加入 bounds 缓存和失效策略。
+- `stage139-dataset-copy-summary`：总结数据结构复制、浅拷贝、深拷贝和结构拷贝语义。
+- `stage140-dataset-overview`：形成数据集体系总览，连接 DataObject、DataSet、PolyData、ImageData、UnstructuredGrid。
+
+完成后，MiniVTK 可以解释 VTK 为什么把数据对象分成 DataObject、DataSet、PolyData、ImageData 和 UnstructuredGrid。
+
+## Stage 141-160：Pipeline / Executive 深化
+
+这一段把 `Update()` 链式执行推进到更接近 VTK demand-driven pipeline 的模型。
+
+- `stage141-information-key`：加入 `vtkInformationKey`，从字符串信息升级为 key 对象。
+- `stage142-information-key-types`：加入整数、浮点向量和字符串 key 类型。
+- `stage143-executive-request-pipeline`：引入 `REQUEST_INFORMATION`、`REQUEST_UPDATE_EXTENT`、`REQUEST_DATA`。
+- `stage144-pipeline-timestamps`：区分算法 MTime、数据 MTime 和执行时间。
+- `stage145-demand-driven-pipeline`：让 executive 根据时间戳和 request 判断是否需要执行。
+- `stage146-source-filter-sink`：明确 source、filter、sink 三类算法角色。
+- `stage147-multi-input-filter`：加入双输入 filter，展示多个 input port 的调度。
+- `stage148-append-polydata`：加入 `vtkAppendPolyData`，合并多个 PolyData 输入。
+- `stage149-pass-through-filter`：加入 `vtkPassThroughFilter`，用于观察 pipeline 调度而不改变数据。
+- `stage150-streaming-extent`：加入分块请求概念，用 update extent 表达局部数据需求。
+- `stage151-image-streaming`：让 ImageData source 支持按 extent 分块生成。
+- `stage152-abort-execute`：加入中断执行标志，让长流程可以被取消。
+- `stage153-progress-observer-chain`：让子算法进度可以向上游或应用层传播。
+- `stage154-error-propagation`：让 reader/filter 错误通过 observer 和错误状态传递。
+- `stage155-pipeline-cache-invalidation`：系统整理 pipeline 缓存失效规则。
+- `stage156-executive-debug-graph`：输出 executive request 调度图。
+- `stage157-pipeline-profiler`：记录每个算法执行耗时和执行次数。
+- `stage158-information-debug-dump`：打印 request 中的 information key/value。
+- `stage159-pipeline-case-study`：用 reader-filter-mapper 串起一次完整 pipeline 案例。
+- `stage160-pipeline-overview`：总结 VTK pipeline、executive、information 和 request 的关系。
+
+完成后，MiniVTK 会更适合对照阅读 VTK 的 `vtkExecutive`、`vtkDemandDrivenPipeline` 和 `vtkInformation`。
+
+## Stage 161-180：交互、拾取和 Widget 深化
+
+这一段让原生 3D 窗口更接近真实 VTK viewer 的交互结构。
+
+- `stage161-area-picker`：加入屏幕矩形框选。
+- `stage162-frustum-selection`：由屏幕矩形生成世界空间视锥。
+- `stage163-hardware-pick-result`：把硬件选择结果封装成对象。
+- `stage164-selection-node`：加入 `vtkSelectionNode`，表达 actor、cell 或 point 选择。
+- `stage165-selection-object`：加入 `vtkSelection`，保存多个选择节点。
+- `stage166-highlight-mapper`：支持按 cell 或 point 高亮，而不仅是 Actor 级高亮。
+- `stage167-rubber-band-interactor-style`：加入橡皮筋框选交互风格。
+- `stage168-trackball-actor-style`：加入拖动 Actor 的交互风格。
+- `stage169-interactor-style-switch`：支持运行时切换交互风格。
+- `stage170-widget-representation`：分离 widget 逻辑对象和显示 representation。
+- `stage171-handle-widget`：加入控制点 widget。
+- `stage172-plane-widget`：加入交互式平面 widget。
+- `stage173-clip-plane-widget-demo`：用平面 widget 驱动 clip filter。
+- `stage174-scalar-bar-actor`：加入颜色条 Actor。
+- `stage175-text-actor-lite`：加入屏幕文字 Actor。
+- `stage176-corner-annotation`：加入角落注释信息。
+- `stage177-camera-orientation-widget`：加入相机方向 widget。
+- `stage178-measurement-widget`：加入距离测量 widget。
+- `stage179-interaction-debug-trace`：记录鼠标、键盘、style、widget 的事件流。
+- `stage180-interaction-overview`：总结 interactor、style、widget、representation、selection 的分层。
+
+完成后，MiniVTK 可以帮助理解 VTK 交互系统为什么要拆成 interactor、style、widget 和 representation。
+
+## Stage 181-200：应用框架、调试工具和源码阅读闭环
+
+最后一段把 MiniVTK 从教学 demo 收束成 VTK 源码阅读辅助系统。
+
+- `stage181-module-layout-notes`：整理 MiniVTK 模块边界和对应 VTK 目录。
+- `stage182-class-hierarchy-dumper`：输出 MiniVTK 类继承关系。
+- `stage183-object-registry`：加入运行时对象注册表。
+- `stage184-live-object-report`：输出当前存活对象，辅助发现引用计数问题。
+- `stage185-render-resource-report`：输出 GPU 资源报告。
+- `stage186-pipeline-inspector`：查看算法输入端口、输出端口和连接关系。
+- `stage187-scene-inspector`：查看 renderer、actor、mapper、data 的场景结构。
+- `stage188-property-editor-lite`：运行时修改颜色、线宽、点大小和显示模式。
+- `stage189-camera-control-panel-lite`：运行时修改相机位置、焦点、投影和裁剪范围。
+- `stage190-mini-console-commands`：加入文本命令控制 viewer。
+- `stage191-scripted-scene-file`：用简单脚本文本构建场景。
+- `stage192-regression-image-test-lite`：保存和比较渲染图像结果。
+- `stage193-golden-data-test`：保存和比较 reader/filter 输出数据。
+- `stage194-performance-counter`：统计帧率、draw call、buffer upload 和 pipeline update。
+- `stage195-vtk-source-map`：建立 MiniVTK 类到 VTK 5.10.1 源码文件的映射表。
+- `stage196-opengl-source-reading-guide`：编写 VTK OpenGL 封装源码阅读指南。
+- `stage197-pipeline-source-reading-guide`：编写 VTK pipeline 源码阅读指南。
+- `stage198-object-model-reading-guide`：编写 VTK object、factory、observer 源码阅读指南。
+- `stage199-minivtk-architecture-book`：汇总 MiniVTK 架构文档。
+- `stage200-minivtk-final-overview`：总结 1-200 阶段，并给出后续专题方向。
+
+完成后，MiniVTK 不只是一个缩小版渲染框架，而是一个可以反向辅助阅读 VTK 5.10.1 的教学模型。
+
+## 到 Stage 200 的能力边界
+
+到 `stage200`，MiniVTK 应达到：
+
+```text
+能显示 PolyData / ImageData / 部分 Grid 数据
+能解释 Renderer / Actor / Mapper / OpenGL backend 的关系
+能展示 texture、FBO、selection pass、shader cache 等 OpenGL 封装
+能解释 VTK pipeline 的 request、information、executive 和 update extent
+能表达 picker、selection、interactor style、widget representation 的交互分层
+能输出对象、pipeline、scene、GPU 资源和源码映射调试信息
+```
+
+仍然明确不做：
+
+```text
+完整 VTK 兼容
+完整医学影像算法
+完整 CAD/CAE 数据结构
+完整多平台窗口抽象
+完整 OpenGL 新特性覆盖
+```
+
+## 阅读收益
+
+如果目标是学习 VTK 对 OpenGL 的封装，应重点阅读：
+
+```text
+stage101-120
+stage21-30
+stage41-51
+stage58-60
+```
+
+如果目标是学习 VTK pipeline，应重点阅读：
+
+```text
+stage141-160
+stage81-89
+stage09-10
+```
+
+如果目标是学习 VTK 数据模型，应重点阅读：
+
+```text
+stage121-140
+stage71-80
+stage31-40
+```
+
+如果目标是对照真实 VTK 5.10.1 源码，应重点阅读：
+
+```text
+stage181-200
+stage195-198
+```
+
+## 结论
+
+`stage01-100` 是 MiniVTK 的第一卷：建立一个能运行、能渲染、能走基础 pipeline 的教学骨架。
+
+`stage101-200` 应该是第二卷：把这个骨架变成 VTK 核心源码阅读的缩小模型。
+
+它的最终价值不是功能数量，而是让每一个 VTK 关键概念都有一个更小、更直接、更容易调试的版本可以对照阅读。
