@@ -188,6 +188,7 @@
 - `stage172-plane-widget`：加入 `vtkPlaneWidget`，保存 origin/normal 并用鼠标拖动平移交互平面。
 - `stage173-clip-plane-widget-demo`：加入 `vtkClipPlaneWidgetConnector`，把 plane widget 的参数同步到 `vtkClipPolyData`。
 - `stage174-scalar-bar-actor`：加入 `vtkScalarBarActor`，绑定 lookup table 并生成颜色条采样色段。
+- `stage175-text-actor-lite`：加入 `vtkTextActor`，保存屏幕文字内容、位置、颜色和字号。
 
 ## 1-100 总览
 
