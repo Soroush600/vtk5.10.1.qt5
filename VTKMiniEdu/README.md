@@ -140,6 +140,7 @@
 - `stage124-image-color-mapping`：加入轻量 `vtkImageColorMapper`，把 image slice 标量映射为灰度 RGBA 像素并支持 window/level。
 - `stage125-structured-grid`：加入轻量 `vtkStructuredGrid`，用规则 i/j/k 拓扑和显式点坐标表达结构化点集。
 - `stage126-structured-grid-cell-query`：为 `vtkStructuredGrid` 加入 cell id、cell 角点 point id 和 point 到相邻 cell 的查询。
+- `stage127-rectilinear-grid`：加入轻量 `vtkRectilinearGrid`，用规则 i/j/k 拓扑和 X/Y/Z 三个一维坐标数组表达非均匀坐标轴网格。
 
 ## 1-100 总览
 
