@@ -195,6 +195,7 @@
 - `stage179-interaction-debug-trace`：加入 `vtkInteractionDebugTrace`，记录鼠标、键盘事件及其处理目标。
 - `stage180-interaction-overview`：加入 `vtkInteractionOverview`，总结 interactor、style、widget、representation、selection 的分层关系。
 - `stage181-module-layout-notes`：加入 `vtkModuleLayoutNotes`，整理 MiniVTK 模块边界和对应 VTK 源码目录。
+- `stage182-class-hierarchy-dumper`：加入 `vtkClassHierarchyDumper`，手工登记并输出 MiniVTK 类继承关系。
 
 ## 1-100 总览
 
