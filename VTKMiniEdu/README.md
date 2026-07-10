@@ -168,6 +168,7 @@
 - `stage152-abort-execute`：给 `vtkPolyDataAlgorithm` 加入协作式 abort flag，并让 executive 记录最近一次数据请求是否中断。
 - `stage153-progress-observer-chain`：加入 `vtkProgressForwarder`，把子算法 `ProgressEvent` 映射并转发为父算法进度。
 - `stage154-error-propagation`：加入 `vtkErrorForwarder`，把子算法 `ErrorEvent` 转发为父算法错误状态和 ErrorEvent。
+- `stage155-pipeline-cache-invalidation`：加入 `vtkPipelineCacheInspector`，集中解释 build time、algorithm mtime 和 cache invalidation 规则。
 
 ## 1-100 总览
 
