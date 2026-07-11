@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MiniVTK Stage 034 · Lookup Table</title>
+<title>Stage 34 教学PPT · Lookup Table</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Noto+Sans+SC:wght@200;300;400;500;700;900&display=swap" rel="stylesheet">
@@ -1220,140 +1220,172 @@
 <section class="slide accent" data-layout="SWISS-COVER-ASCII" data-animate="hero">
   <div class="canvas-card">
     <canvas class="ascii-bg" aria-hidden="true"></canvas>
-    <div class="chrome-min">
-      <div class="l">MiniVTK · Stage 034</div>
-      <div class="r">SWISS · IKB · 01 / 05</div>
-    </div>
-    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.6vh">
-      <div data-anim="kicker" class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em">VTK 5.10.1 · Educational Reconstruction</div>
-      <h1 data-anim="title" style="align-self:center;font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(7.2vw,12.8vh);line-height:.98;letter-spacing:-.025em;color:#fff">Lookup Table</h1>
-      <div data-anim="bottom" style="display:grid;grid-template-rows:auto auto;gap:1.6vh;border-top:1px solid rgba(255,255,255,.22);padding-top:2vh">
-        <div data-anim="lead" class="lead" style="max-width:58ch;color:rgba(255,255,255,.86);font-weight:300">Stage 34 把 Stage 33 中写在 mapper 里的蓝红颜色映射提炼为独立对象：</div>
-        <div style="display:flex;justify-content:space-between;align-items:end">
-          <div class="t-meta" style="color:rgba(255,255,255,.6)">stage34-lookup-table</div>
-          <div class="t-meta" style="color:rgba(255,255,255,.6)">docs / stage-ppt.html</div>
-        </div>
+    <div class="chrome-min"><div class="l">MiniVTK Teaching Deck</div><div class="r">Stage 34 / 200</div></div>
+    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.4vh">
+      <div data-anim="kicker" class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em">VTK 5.10.1 · OpenGL 封装学习</div>
+      <h1 data-anim="title" style="align-self:center;font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(8.4vw,14.8vh);line-height:.98;letter-spacing:-.025em;color:#fff">Stage 34<br/><span style="font-style:italic;font-weight:300">Lookup Table</span></h1>
+      <div data-anim="bottom" style="border-top:1px solid rgba(255,255,255,.24);padding-top:2vh">
+        <p class="lead" style="max-width:64ch;color:rgba(255,255,255,.86);font-weight:300">Stage 34 把 Stage 33 中写在 mapper 里的蓝红颜色映射提炼为独立对象：</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-layout="S19" data-animate="four-cards">
+<section class="slide light" data-layout="S03" data-animate="statement">
   <div class="canvas-card">
-    <div class="chrome-min"><div class="l">Goal · What changed</div><div class="r">02 / 05</div></div>
-    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr;gap:7vh">
-      <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
-        <div style="width:80px;height:2px;background:var(--accent)"></div>
-        <div class="t-meta">Stage Goal</div>
-        <h2 style="font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(6.2vw,11vh);line-height:.98;letter-spacing:-.035em;color:var(--text-primary)">这一节解决什么问题</h2>
-      </div>
-      <div class="four-cards" data-anim="up" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;align-items:stretch">
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">01</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">学习目标</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">Stage 34 把 Stage 33 中写在 mapper 里的蓝红颜色映射提炼为独立对象：</p>
-          </div>
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">02</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">最小范围</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">只保留当前 stage 必需的类、接口和数据关系。</p>
-          </div>
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">03</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">阅读入口</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">从 Demo/main.cpp 进入，再顺着 MiniVTK 类的调用方向阅读。</p>
-          </div>
-          <div class="card-accent" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:rgba(255,255,255,.82)">04</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--accent-on)">对照对象</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:rgba(255,255,255,.82);font-weight:400">最终目的是帮助反向阅读 VTK 5.10.1 的真实源码。</p>
-          </div>
+    <div class="chrome-min"><div class="l">Problem · Why This Stage</div><div class="r">34 · 02 / 10</div></div>
+    <div style="flex:1;padding:0;display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:center">
+      <div data-anim="left" style="font-size:min(6.2vw,11vh);font-weight:200;line-height:1;letter-spacing:-.03em">本阶段<br/>解决什么</div>
+      <div data-anim="right" class="grey-block" style="min-height:48vh;display:flex;flex-direction:column;justify-content:center;gap:2vh">
+        <div class="t-meta">Core Question</div>
+        <p class="lead">本阶段围绕一个最小但完整的 VTK 风格能力展开，便于从源码直接追踪到 OpenGL 调用。</p>
+        <p class="body-sm">学习目标不是复刻完整 VTK，而是把一个概念压缩到可以顺着源码读完的程度。</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-layout="S11" data-animate="timeline-walk">
+<section class="slide light" data-layout="S08" data-animate="duo-mirror">
   <div class="canvas-card">
-    <div class="chrome-min"><div class="l">Method · Reading path</div><div class="r">03 / 05</div></div>
-    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr;gap:7vh">
-      <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
-        <div class="t-meta">Method</div>
-        <h2 style="font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(6vw,10.8vh);line-height:.98;letter-spacing:-.035em;color:var(--text-primary)">设计方法</h2>
-      </div>
-      <div data-anim="up" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vw;align-items:start">
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">01</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">方法一</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">Mapper 不再硬编码具体颜色策略。</p>
-          </div>
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">02</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">方法二</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">色表可以独立测试，学习成本更低。</p>
-          </div>
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">03</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">方法三</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">多个 mapper 后续可以共享同一个 lookup table。</p>
-          </div>
-          <div class="card-fill" style="padding:2.2vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh;min-height:20vh">
-            <div class="t-meta" style="color:var(--text-secondary)">04</div>
-            <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.7vw);line-height:1.22;letter-spacing:-.015em;color:var(--text-primary)">方法四</h3>
-            <p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.95vw);line-height:1.55;color:var(--text-secondary);font-weight:400">为用户自定义 scalar range 打下基础。</p>
-          </div>
+    <div class="chrome-min"><div class="l">Delta · Previous vs Current</div><div class="r">34 · 03 / 10</div></div>
+    <div class="duo-compare" data-anim="up" style="flex:1">
+      <div><div class="t-meta">上一阶段</div><h2 class="h-md" style="margin-top:2vh">已有最小骨架</h2><p class="body">在上一阶段的最小框架上，只加入一个新的 VTK 概念，保持每次演进可读、可回退、可对照。</p></div>
+      <div class="vrule"></div>
+      <div><div class="t-meta" style="color:var(--accent)">当前阶段</div><h2 class="h-md" style="margin-top:2vh">Lookup Table</h2><p class="body">Stage 34 把 Stage 33 中写在 mapper 里的蓝红颜色映射提炼为独立对象：</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S15" data-animate="matrix-fill">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">Classes · MiniVTK Surface</div><div class="r">34 · 04 / 10</div></div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh"><div class="t-meta">Header Inventory</div><h2 class="h-xl-zh" style="font-size:min(5.6vw,9.8vh)">类清单不是目录，是阅读地图</h2></div>
+    <div class="matrix-fill" data-anim="up" style="margin-top:4vh">
+      <div class="matrix-cell card-fill"><span>vtkActor</span></div>
+<div class="matrix-cell card-fill"><span>vtkAlgorithmOutput</span></div>
+<div class="matrix-cell card-fill"><span>vtkBoundingBox</span></div>
+<div class="matrix-cell card-fill"><span>vtkCallbackCommand</span></div>
+<div class="matrix-cell card-fill"><span>vtkCamera</span></div>
+<div class="matrix-cell card-fill"><span>vtkCellData</span></div>
+<div class="matrix-cell card-fill"><span>vtkCommand</span></div>
+<div class="matrix-cell card-fill"><span>vtkDataArray</span></div>
+<div class="matrix-cell card-fill"><span>vtkDataSetAttributes</span></div>
+<div class="matrix-cell card-fill"><span>vtkFloatArray</span></div>
+<div class="matrix-cell card-fill"><span>vtkInteractorStyleTrackballCamera</span></div>
+<div class="matrix-cell card-fill"><span>vtkLight</span></div>
+    </div>
+    <div data-anim="up" style="margin-top:auto;display:flex;align-items:end;justify-content:space-between;border-top:1px solid var(--border-subtle);padding-top:1.8vh"><div><div class="t-meta">Headers</div><div style="font-size:min(7vw,11vh);font-weight:200;line-height:.9">38</div></div><p class="body-sm" style="max-width:46ch">这些头文件共同构成本阶段的最小 VTK 风格 API 面。</p></div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S11" data-animate="timeline-walk">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">Call Chain · From Demo To Render</div><div class="r">34 · 05 / 10</div></div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh"><div class="t-meta">Execution Path</div><h2 class="h-xl-zh" style="font-size:min(5.6vw,9.8vh)">核心调用链</h2></div>
+    <div class="timeline-h" data-anim="up" style="margin-top:7vh">
+      <div class="tl-h-node"><div class="t-meta">01</div><div class="h-md" style="font-size:max(24px,1.8vw)">SetMapper</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+<div class="tl-h-node"><div class="t-meta">02</div><div class="h-md" style="font-size:max(24px,1.8vw)">AddActor</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+<div class="tl-h-node"><div class="t-meta">03</div><div class="h-md" style="font-size:max(24px,1.8vw)">SetRenderer</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+<div class="tl-h-node"><div class="t-meta">04</div><div class="h-md" style="font-size:max(24px,1.8vw)">Start</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+<div class="tl-h-node"><div class="t-meta">05</div><div class="h-md" style="font-size:max(24px,1.8vw)">Render</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+<div class="tl-h-node"><div class="t-meta">06</div><div class="h-md" style="font-size:max(24px,1.8vw)">ResetCamera</div><p class="body-sm">Demo 触发该调用后，控制权继续下沉到 MiniVTK 对象。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S21" data-animate="tech-spec">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">Code · Where To Read</div><div class="r">34 · 06 / 10</div></div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh"><div class="t-meta">Key Code</div><h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">关键代码讲解</h2></div>
+    <div data-anim="up" style="flex:1;display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:start;margin-top:5vh">
+      <div><div class="t-meta">Demo Includes</div><ul class="body" style="margin-top:2vh;padding-left:1.2em"><li>vtkActor.h</li>
+<li>vtkInteractorStyleTrackballCamera.h</li>
+<li>vtkLight.h</li>
+<li>vtkOpenGLPolyDataMapper.h</li>
+<li>vtkPolyDataNormals.h</li>
+<li>vtkRenderer.h</li>
+<li>vtkRenderWindow.h</li>
+<li>vtkSphereSource.h</li></ul></div>
+      <div><div class="t-meta">Reading Focus</div><ul class="body" style="margin-top:2vh;padding-left:1.2em"><li>保留 VTK 风格命名和对象关系。</li>
+<li>把平台、数据、渲染、交互职责拆开。</li>
+<li>用 Demo 驱动阅读路径。</li>
+<li>用 Tests 固化阶段行为。</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S16" data-animate="field-notes">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">Methods · Design Choices</div><div class="r">34 · 07 / 10</div></div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh"><div class="t-meta">Implementation Method</div><h2 class="h-xl-zh" style="font-size:min(5.4vw,9.5vh)">为什么这样设计</h2></div>
+    <div class="brief-grid" data-anim="up" style="margin-top:5vh">
+      <div class="brief-card card-fill"><div style="font-size:max(20px,1.45vw);font-weight:400;line-height:1.25">保留 VTK 风格命名和对象关系。</div><div class="t-meta">METHOD 01</div></div>
+<div class="brief-card card-fill"><div style="font-size:max(20px,1.45vw);font-weight:400;line-height:1.25">把平台、数据、渲染、交互职责拆开。</div><div class="t-meta">METHOD 02</div></div>
+<div class="brief-card card-fill"><div style="font-size:max(20px,1.45vw);font-weight:400;line-height:1.25">用 Demo 驱动阅读路径。</div><div class="t-meta">METHOD 03</div></div>
+<div class="brief-card card-fill"><div style="font-size:max(20px,1.45vw);font-weight:400;line-height:1.25">用 Tests 固化阶段行为。</div><div class="t-meta">METHOD 04</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S19" data-animate="four-cards">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">Demo & Tests · Observable Behavior</div><div class="r">34 · 08 / 10</div></div>
+    <div data-anim="line"><div style="height:2px;background:var(--accent);width:26vw;margin-bottom:4vh"></div><div style="font-size:min(5.2vw,9vh);font-weight:200;line-height:1">Demo 行为与测试覆盖</div></div>
+    <div class="four-cards" data-anim="up" style="margin-top:5vh">
+      <div class="fc-col">
+  <div class="t-meta">— 01 / POINT</div>
+  <div style="font-size:max(22px,1.65vw);font-weight:400;line-height:1.18;letter-spacing:-.01em">验证 Demo 依赖的核心对象可以构造、连接并完成最小行为。</div>
+  <p class="body-sm">验证 Demo 依赖的核心对象可以构造、连接并完成最小行为。</p>
+</div>
+<div class="fc-col">
+  <div class="t-meta">— 02 / POINT</div>
+  <div style="font-size:max(22px,1.65vw);font-weight:400;line-height:1.18;letter-spacing:-.01em">Mapper 不再硬编码具体颜色策略。</div>
+  <p class="body-sm">Mapper 不再硬编码具体颜色策略。</p>
+</div>
+<div class="fc-col">
+  <div class="t-meta">— 03 / POINT</div>
+  <div style="font-size:max(22px,1.65vw);font-weight:400;line-height:1.18;letter-spacing:-.01em">色表可以独立测试，学习成本更低。</div>
+  <p class="body-sm">色表可以独立测试，学习成本更低。</p>
+</div>
+<div class="fc-col">
+  <div class="t-meta">— 04 / POINT</div>
+  <div style="font-size:max(22px,1.65vw);font-weight:400;line-height:1.18;letter-spacing:-.01em">多个 mapper 后续可以共享同一个 lookup tabl...</div>
+  <p class="body-sm">多个 mapper 后续可以共享同一个 lookup table。</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-layout="S17" data-animate="system-diagram">
+  <div class="canvas-card">
+    <div class="chrome-min"><div class="l">VTK Source · 5.10.1 Reading Path</div><div class="r">34 · 09 / 10</div></div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh"><div class="t-meta">Compare With Real VTK</div><h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">对照 VTK 5.10.1 的源码路径</h2></div>
+    <div data-anim="up" style="flex:1;display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:center">
+      <div><p class="lead">MiniVTK 的价值在于缩短路径；读完本阶段后，再回到 VTK 5.10.1 看同名或同职责类，会更容易识别哪些是核心职责，哪些是工程扩展。</p></div>
+      <div class="system-diagram" style="display:grid;grid-template-columns:1fr 1fr;gap:1.2vw">
+        <div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Rendering/vtkRenderer</div></div>
+<div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Rendering/vtkActor</div></div>
+<div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Rendering/vtkMapper</div></div>
+<div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Rendering/vtkRenderWindow</div></div>
+<div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Graphics/vtkPolyData</div></div>
+<div class="card-fill" style="padding:2vh 1.4vw"><div class="t-meta">VTK</div><div class="body-sm">Filtering/vtkSource</div></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-layout="S08" data-animate="duo-mirror">
-  <div class="canvas-card">
-    <div class="chrome-min"><div class="l">Why · Tradeoff</div><div class="r">04 / 05</div></div>
-    <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr;gap:7vh">
-      <div data-anim="line" style="display:flex;flex-direction:column;gap:1.4vh">
-        <div class="t-meta">Design Tradeoff</div>
-        <h2 style="font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(5.8vw,10.4vh);line-height:.98;letter-spacing:-.035em;color:var(--text-primary)">好处与边界</h2>
-      </div>
-      <div class="duo-compare" data-anim="up" style="display:grid;grid-template-columns:1fr 1px 1fr;gap:3vw;align-items:start">
-        <div style="display:flex;flex-direction:column;gap:2vh">
-          <div class="t-cat" style="color:var(--accent)">Benefits</div>
-          <p class="lead" style="font-weight:300;color:var(--text-primary)">Mapper 不再硬编码具体颜色策略。</p>
-          <p class="body">色表可以独立测试，学习成本更低。</p>
-          <p class="body-sm">多个 mapper 后续可以共享同一个 lookup table。</p>
-        </div>
-        <div style="width:1px;height:100%;background:var(--border-subtle)"></div>
-        <div style="display:flex;flex-direction:column;gap:2vh">
-          <div class="t-cat">Boundary</div>
-          <p class="lead" style="font-weight:300;color:var(--text-primary)">本阶段只解释一个明确主题，不扩展成完整 VTK 子系统。</p>
-          <p class="body-sm">保持阶段小而独立，避免把教学框架扩展成完整生产级 VTK。</p>
-        </div>
-      </div>
+<section class="slide dark" data-layout="SWISS-CLOSING-ASCII" data-animate="split-statement">
+  <div class="canvas-card closing-split" style="padding:0">
+    <div class="half b-accent" style="position:relative;background:var(--accent);color:var(--accent-on)">
+      <canvas class="ascii-bg" aria-hidden="true"></canvas>
+      <div class="chrome-min"><div class="l">Boundary</div><div class="r">34 · 10 / 10</div></div>
+      <div data-anim="left" style="font-size:min(6.8vw,12vh);font-weight:200;line-height:.96;letter-spacing:-.03em">边界<br/>与下一步</div>
     </div>
-  </div>
-</section>
-
-<section class="slide split" data-layout="SWISS-CLOSING-ASCII" data-animate="split-statement">
-  <div class="canvas-card">
-    <div class="split-half">
-      <div class="half b-accent" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between;position:relative;overflow:hidden">
-        <canvas class="ascii-bg" aria-hidden="true"></canvas>
-        <div class="chrome-min" style="margin-bottom:0;position:relative;z-index:1"><div class="l">05 / 05</div><div class="r">CLOSING</div></div>
-        <div data-anim="manifesto" style="display:flex;flex-direction:column;gap:2vh;position:relative;z-index:1">
-          <div class="t-meta" style="color:rgba(255,255,255,.78);letter-spacing:.22em;margin-bottom:1.6vh">TAKEAWAY</div>
-          <h2 style="font-family:var(--sans),var(--sans-zh);font-size:min(7.2vw,12.8vh);line-height:.96;letter-spacing:-.025em;font-weight:200;color:#fff">读懂一节<br/>再读 <span style="font-style:italic;font-weight:300">VTK</span></h2>
-          <div style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,1vw);line-height:1.6;color:rgba(255,255,255,.82);font-weight:400;max-width:36ch;margin-top:1.4vh">这一 stage 的价值，是把真实 VTK 中的一段复杂机制压缩成可阅读的小模型。</div>
-        </div>
-        <div data-anim="signature" style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid rgba(255,255,255,.22);padding-top:2vh;position:relative;z-index:1"><div class="t-meta" style="color:rgba(255,255,255,.62)">MiniVTK</div><div class="t-meta" style="color:rgba(255,255,255,.62)">Stage 034</div></div>
-      </div>
-      <div class="half" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between">
-        <div class="chrome-min"><div class="l">READING RULES</div><div class="r">03 NOTES</div></div>
-        <div data-anim="rules" style="display:flex;flex-direction:column;gap:0">
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle)"><div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--text-primary)">01</div><div><h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--text-primary);margin-bottom:1vh">先看调用链</h3><p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">从 Demo 入口顺着对象关系读，不先陷入完整 VTK 的宏观复杂度。</p></div></div>
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle)"><div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--text-primary)">02</div><div><h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--text-primary);margin-bottom:1vh">再看职责边界</h3><p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">关注每个类为什么存在，以及它和相邻类之间交换什么信息。</p></div></div>
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle);border-bottom:2px solid var(--accent)"><div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--accent)">03</div><div><h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(18px,1.8vw);line-height:1.2;letter-spacing:-.015em;color:var(--accent);margin-bottom:1vh">最后对照源码</h3><p style="font-family:var(--sans),var(--sans-zh);font-size:max(16px,.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">带着这个小模型回到 VTK 5.10.1，复杂源码会更容易分层。</p></div></div>
-        </div>
-        <div data-anim="foot" class="t-meta" style="color:var(--text-helper);text-align:right">END · stage34-lookup-table</div>
+    <div class="half" style="background:var(--ink);color:var(--paper)">
+      <div class="chrome-min"><div class="l">Takeaway</div><div class="r">MiniVTK</div></div>
+      <div data-anim="right" style="display:flex;flex-direction:column;gap:2.4vh;justify-content:center;height:100%">
+        <p class="lead" style="color:rgba(255,255,255,.86)">本阶段仍然保持教学边界，不追求完整 VTK 功能，只保留理解当前主题必需的代码。</p>
+        <p class="body" style="color:rgba(255,255,255,.72)">下一阶段继续只增加一个核心概念，避免把学习路径重新变成完整 VTK 的复杂度。</p>
       </div>
     </div>
   </div>
