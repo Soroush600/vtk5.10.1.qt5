@@ -12,10 +12,48 @@
 ## 目录说明
 
 - `VTK5.10.1/`：修改后的 VTK 5.10.1 源码
+- `VTKMiniEdu/`：独立的 MiniVTK 教学项目，不修改原 VTK 源码，用 200 个 stage 学习 VTK 风格 OpenGL 封装、数据模型、pipeline、交互和源码阅读方法
+- `QVTKDemo/`：QVTK 示例工程
 - `build-cardioflow-vtk-core-dll-vs2010-qt4/`：VS2010 x64 + Qt4 构建目录，本地生成，不建议提交
 - `bin-cardioflow-vtk-core-dll-vs2010-qt4/`：VS2010 x64 + Qt4 安装目录，本地生成，不建议提交
 - `build-cardioflow-vtk-core-dll/`：MinGW/Qt5 CardioFlow core DLL 构建目录，本地生成，不建议提交
 - `bin-cardioflow-vtk-core-dll/`：MinGW/Qt5 CardioFlow core DLL 安装目录，本地生成，不建议提交
+
+## VTKMiniEdu 教学项目
+
+`VTKMiniEdu/` 是本仓库内新增的教学用源码目录，目标是用足够少的 C++ 源码学习 VTK 5.10.1 对 OpenGL、渲染对象、数据模型、pipeline 和交互系统的封装方式。
+
+它遵守以下边界：
+
+- 不修改 `VTK5.10.1/` 原源码树。
+- 每个 stage 都是独立目录，从上一阶段复制演进，便于直接对比差异。
+- 文档统一使用中文。
+- 代码保留 VTK 风格类名，但不兼容真实 VTK ABI/API。
+
+当前已完成：
+
+- `stage01` 到 `stage200`，共 200 个独立 stage。
+- 每个 stage 都包含 `MiniVTK/`、`Demo/`、`Tests/`、`docs/` 和 `CMakeLists.txt`。
+- 每个 stage 的 `docs/design.md` 是中文设计说明。
+- 每个 stage 的 `docs/stage-ppt.html` 是中文网页 PPT。
+- 每个 stage 的 `docs/assets/motion.min.js` 是网页 PPT 的本地动效兜底文件。
+
+建议入口：
+
+```text
+VTKMiniEdu/README.md
+VTKMiniEdu/docs/200-stage-roadmap.md
+VTKMiniEdu/stage01-static-opengl/
+VTKMiniEdu/stage200-minivtk-final-overview/
+```
+
+如果目标是学习 VTK 的 OpenGL 封装，可重点阅读：
+
+```text
+stage21-stage30    OpenGL 后端抽象、state、buffer、VAO、shader、render pass
+stage101-stage120  texture、FBO、offscreen、selection、translucent pass、shader cache
+stage195-stage200  VTK 源码地图、源码阅读指南和最终总览
+```
 
 ## 主要改动
 
@@ -160,3 +198,19 @@ Qt5/MinGW 路径保留原来的 whole-archive 合并逻辑。
 - VS2010 + Qt4 已实编验证通过。
 - Qt5 路径保留兼容逻辑；如切换 Qt5 构建，建议重新执行完整 configure/build/install。
 - 如果需要 Qt Designer 插件，可单独打开 `VTK_BUILD_QT_DESIGNER_PLUGIN`，当前 CardioFlow core DLL 包默认关闭该插件。
+
+## 备份状态
+
+当前仓库已完成一次完整远程备份：
+
+```text
+origin/master -> https://gitee.com/winston600/vtk5.10.1.qt5.git
+```
+
+当前 `D:\VTKITK\VTK510` 已做过一次完整 zip 备份：
+
+```text
+D:\VTKITK\VTK510-backup-20260711-094308.zip
+```
+
+该 zip 放在 `VTK510` 父目录，避免递归打包自身；已用 `7z t` 做完整性测试。
