@@ -241,6 +241,28 @@ stage90-100  reader/scene/application/debug 的收束闭环
 - `docs/100-stage-roadmap.md`：当前已完成的 1-100 阶段完整路线。
 - `docs/200-stage-roadmap.md`：后续 101-200 阶段讨论规划，重点深化 OpenGL、数据集、pipeline、交互和源码阅读工具。
 
+## PPT 文档
+
+每个 stage 的 `docs/` 目录下都包含一份中文网页 PPT：
+
+```text
+docs/stage-ppt.html
+```
+
+这些 PPT 使用 `guizang-ppt-skill` 的瑞士国际主义风格生成，每份 5 页，用来快速回看当前 stage 的目标、方法、设计收益和边界。
+
+每个 `docs/assets/motion.min.js` 是网页 PPT 的本地动效兜底文件。直接用浏览器打开 `stage-ppt.html` 即可阅读。
+
+## 整包备份
+
+当前 `D:\VTKITK\VTK510` 已做过一次完整 zip 备份：
+
+```text
+D:\VTKITK\VTK510-backup-20260711-094308.zip
+```
+
+该压缩包放在 `VTK510` 的父目录，避免递归打包自身；已用 `7z t` 做完整性测试。
+
 ## 阅读建议
 
 每个 stage 都包含：
@@ -249,7 +271,7 @@ stage90-100  reader/scene/application/debug 的收束闭环
 MiniVTK/      教学版 VTK 风格源码
 Demo/         可运行的原生 3D 窗口示例
 Tests/        当前阶段的最小行为测试
-docs/         中文设计说明
+docs/         中文设计说明和 stage-ppt.html
 CMakeLists.txt
 ```
 
