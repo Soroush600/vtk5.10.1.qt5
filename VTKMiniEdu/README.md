@@ -214,6 +214,38 @@
 - `stage198-object-model-reading-guide`：加入 `vtkObjectModelReadingGuide`，给出 VTK 5.10.1 对象模型源码阅读顺序。
 - `stage199-minivtk-architecture-book`：加入 `vtkMiniVTKArchitectureBook`，按架构主题汇总 MiniVTK 学习路径。
 - `stage200-minivtk-final-overview`：加入 `vtkMiniVTKFinalOverview`，总结 1-200 阶段并给出后续专题方向。
+- `stage201-vtk-object-source-reading`：加入 `vtkObjectSourceReading`，对照阅读 `vtkObject`、`vtkObjectBase`、`vtkTypeMacro` 和对象创建路径。
+- `stage202-reference-count-source-reading`：加入 `vtkReferenceCountSourceReading`，对照阅读引用计数、`Register()`、`UnRegister()`、`Delete()` 和 debug leaks 思路。
+- `stage203-command-observer-source-reading`：加入 `vtkCommandObserverSourceReading`，对照阅读 `vtkCommand`、observer 列表、事件触发和 callback 分发。
+- `stage204-information-source-reading`：加入 `vtkInformationSourceReading`，对照阅读 `vtkInformation`、`vtkInformationKey` 和 key-value 元信息机制。
+- `stage205-executive-source-reading`：加入 `vtkExecutiveSourceReading`，对照阅读 `vtkExecutive` 的调度入口和算法执行边界。
+- `stage206-algorithm-port-source-reading`：加入 `vtkAlgorithmPortSourceReading`，对照阅读 `vtkAlgorithm`、input/output port、connection 和 `vtkAlgorithmOutput`。
+- `stage207-polydata-source-reading`：加入 `vtkPolyDataSourceReading`，对照阅读 `vtkPolyData` 的 points、verts、lines、polys、strips 和 attribute 入口。
+- `stage208-cell-array-source-reading`：加入 `vtkCellArraySourceReading`，对照阅读 VTK 5.10.1 旧版 `vtkCellArray` 存储结构。
+- `stage209-data-array-source-reading`：加入 `vtkDataArraySourceReading`，对照阅读 `vtkDataArray`、具体数组类型和 tuple/component 访问。
+- `stage210-mapper-source-reading`：加入 `vtkMapperSourceReading`，对照阅读 `vtkMapper`、`vtkPolyDataMapper` 和 mapper 输入数据路径。
+- `stage211-actor-property-source-reading`：加入 `vtkActorPropertySourceReading`，对照阅读 `vtkActor`、`vtkProp3D`、`vtkProperty` 的状态传递。
+- `stage212-renderer-source-reading`：加入 `vtkRendererSourceReading`，对照阅读 `vtkRenderer` 的 view prop 遍历、相机、灯光和 render 入口。
+- `stage213-render-window-source-reading`：加入 `vtkRenderWindowSourceReading`，对照阅读 `vtkRenderWindow`、`vtkOpenGLRenderWindow` 和平台窗口边界。
+- `stage214-interactor-source-reading`：加入 `vtkInteractorSourceReading`，对照阅读 `vtkRenderWindowInteractor` 的事件循环和平台事件转发。
+- `stage215-interactor-style-source-reading`：加入 `vtkInteractorStyleSourceReading`，对照阅读 `vtkInteractorStyle`、TrackballCamera 和交互动作分发。
+- `stage216-picker-source-reading`：加入 `vtkPickerSourceReading`，对照阅读 `vtkPicker`、`vtkPropPicker`、`vtkCellPicker` 的拾取职责差异。
+- `stage217-opengl-polydata-mapper-source-reading`：加入 `vtkOpenGLPolyDataMapperSourceReading`，对照阅读 `vtkOpenGLPolyDataMapper` 的 buffer、shader 和绘制准备路径。
+- `stage218-shader-program-source-reading`：加入 `vtkShaderProgramSourceReading`，对照阅读 shader program、shader cache 和 shader replacement 入口。
+- `stage219-framebuffer-source-reading`：加入 `vtkFramebufferSourceReading`，对照阅读 framebuffer object、selection pass、offscreen render 的源码入口。
+- `stage220-source-reading-overview`：加入 `vtkSourceReadingOverview`，总结从 Demo 调用定位真实 VTK 类、文件和调用链的方法。
+- `stage221-240`：小型 OpenGL 渲染后端成熟化，覆盖 capability、extension、attribute、uniform block、texture unit、sampler、state stack、depth/stencil、blend、render target 等主题。
+- `stage241-260`：数据模型深化，覆盖 `vtkPoints`、cell array 压缩存储、id array、属性插值、point/cell data 转换、iterator、bounds、copy 和 debug dump。
+- `stage261-280`：可视化算法小闭环，覆盖 threshold、mask points、decimate、smooth、transform、glyph、tube、contour、marching squares、image filter、probe 和 edges。
+- `stage281-300`：教学工具、工程化和课程化收束，覆盖 stage 索引、类职责索引、VTK/OpenGL 映射、timeline viewer、bug teaching case、dashboard、PPT index 和最终阅读指南。
+- `stage301-320`：真实源码对照案例，覆盖对象生命周期、observer、factory、pipeline request、render loop、OpenGL state、shader、FBO、selection 和 interactor/widget case study。
+- `stage321-340`：调试和可观测性系统，覆盖 debug event、recorder、trace、timeline、object/pipeline/render graph 和 dashboard 数据模型。
+- `stage341-360`：算法实验链，覆盖 statistics、mesh quality、connected components、histogram、transfer function、image/grid filter、stream tracer、calculator 和 preset。
+- `stage361-380`：交互式场景编辑，覆盖 selection model、property panel、transform/translate/rotate/scale widget、editor、camera path、undo/redo 和 scripted interaction。
+- `stage381-400`：课程化、验收和最终总集，覆盖 metadata、manifest、validator、all-stage build/test/report、concept index、course generator、study guide 和最终总览。
+
+`stage221-300` 的逐项清单见 `docs/300-stage-roadmap.md`。
+`stage301-400` 的逐项清单见 `docs/400-stage-roadmap.md`。
 
 ## 1-100 总览
 
@@ -240,6 +272,8 @@ stage90-100  reader/scene/application/debug 的收束闭环
 - `docs/20-stage-roadmap.md`：早期 20/40 阶段历史规划。
 - `docs/100-stage-roadmap.md`：当前已完成的 1-100 阶段完整路线。
 - `docs/200-stage-roadmap.md`：后续 101-200 阶段讨论规划，重点深化 OpenGL、数据集、pipeline、交互和源码阅读工具。
+- `docs/300-stage-roadmap.md`：201-300 阶段规划，当前已落地 201-300，重点是源码对照、后端成熟化、算法闭环和课程化工具。
+- `docs/400-stage-roadmap.md`：301-400 阶段规划，当前已落地 301-400，重点转向源码 case study、可观测性、算法实验链、交互编辑和 all-stage 课程化工具。
 
 ## PPT 文档
 
@@ -249,7 +283,7 @@ stage90-100  reader/scene/application/debug 的收束闭环
 docs/stage-ppt.html
 ```
 
-这些 PPT 使用 `guizang-ppt-skill` 的瑞士国际主义风格生成，每份 5 页，用来快速回看当前 stage 的目标、方法、设计收益和边界。
+这些 PPT 使用 `guizang-ppt-skill` 的瑞士国际主义风格生成，每份 10 页，用来回看当前 stage 的目标、差异、类清单、核心调用链、关键代码、测试覆盖、VTK 5.10.1 源码对照和阶段边界。
 
 每个 `docs/assets/motion.min.js` 是网页 PPT 的本地动效兜底文件。直接用浏览器打开 `stage-ppt.html` 即可阅读。
 
